@@ -20,4 +20,5 @@
 // @connect      mapi-yuba.douyu.com
 // @connect      apiv2.douyucdn.cn
 // @connect      13.xiebin.best
+// @connect      dianfanbao.cc
 // ==/UserScript==

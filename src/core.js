@@ -439,8 +439,11 @@ function dyproJson(url, options) {
         headers,
         data: opts.body,
         responseType: "json",
+        anonymous: opts.anonymous,
+        timeout: opts.timeout,
         onload: (res) => resolve(res.response || {}),
-        onerror: () => reject(new Error("请求失败"))
+        onerror: () => reject(new Error("请求失败")),
+        ontimeout: () => reject(new Error("请求超时"))
       });
     });
   }
@@ -448,7 +451,8 @@ function dyproJson(url, options) {
     method,
     headers,
     body: opts.body,
-    credentials: "include"
+    credentials: opts.anonymous ? "omit" : "include",
+    signal: opts.timeout ? AbortSignal.timeout(opts.timeout) : undefined
   }).then((res) => res.json());
 }
 

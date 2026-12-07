@@ -14,6 +14,7 @@ const order = [
   "src/windows.js",
   "src/interact.js",
   "src/games.js",
+  "src/bet.js",
   "src/tasks.js",
   "src/about.js",
   "src/main.js"

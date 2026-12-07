@@ -1220,6 +1220,90 @@ html.dypro-show-time .dypro-ts {
   text-decoration: underline;
 }
 
+.dypro-bet-toolbar {
+  margin-top: 10px;
+  padding-top: 8px;
+  font-size: 12px;
+}
+
+.dypro-bet-toolbar button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.dypro-bet-status {
+  margin: 6px 0 8px;
+  color: #a8beb6;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.dypro-bet-latest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 9px 10px;
+  border-left: 2px solid #ffb020;
+  background: #17343c;
+  color: #d5e4dc;
+  font-size: 12px;
+}
+
+.dypro-bet-latest:empty {
+  display: none;
+}
+
+.dypro-bet-latest b {
+  color: #f3f6f2;
+  font-size: 16px;
+}
+
+.dypro-bet-latest time {
+  margin-left: auto;
+}
+
+.dypro-bet-history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dypro-bet-history .dypro-row {
+  min-height: 28px;
+  font-size: 12px;
+}
+
+.dypro-bet-history .dypro-row:first-child {
+  border-top: 0;
+}
+
+.dypro-bet-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #d5e4dc;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dypro-bet-table caption {
+  padding: 2px 0 6px;
+  color: #f3f6f2;
+  font-weight: 600;
+  text-align: left;
+}
+
+.dypro-bet-table th,
+.dypro-bet-table td {
+  padding: 5px 4px;
+  border-bottom: 1px solid #2a4a52;
+  text-align: right;
+}
+
+.dypro-bet-table th:first-child {
+  text-align: left;
+}
+
 .dypro-switch input {
   appearance: none;
   width: 36px;
