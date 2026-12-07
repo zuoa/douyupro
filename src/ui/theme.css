@@ -1,0 +1,2845 @@
+/* Local system font stack — zero external font requests */
+
+html.dypro-ads .ScreenBannerAd,
+html.dypro-ads .XinghaiAd,
+html.dypro-ads .CustomGroupGuide,
+html.dypro-ads .FudaiGiftToolBarTips,
+html.dypro-ads .FollowGuide,
+html.dypro-ads .Search-ad,
+html.dypro-ads .RedEnvelopAd,
+html.dypro-ads .Title-ad,
+html.dypro-ads .Bottom-ad,
+html.dypro-ads .SignBarrage,
+html.dypro-ads .room-top-banner-box,
+html.dypro-ads .LadderNav,
+html.dypro-ads #js-bottom-right-recommendAd,
+html.dypro-ads .aside-top-uspension-box,
+html.dypro-ads #js-player-asideTopSuspension,
+html.dypro-ads .IconCardAd,
+html.dypro-ads .IconCardAdCard,
+html.dypro-ads .CloseVideoPlayerAd,
+html.dypro-ads .SharePanel,
+html.dypro-ads .PlayerToolbar-couponInfo,
+html.dypro-ads .GuessGameMiniPanelB-wrapper,
+html.dypro-ads .watermark-442a18,
+html.dypro-ads [class*="recommendAD"],
+html.dypro-ads [class*="corner-ad"],
+html.dypro-ads .IconCardAdCardWrapper,
+html.dypro-ads [class*="playerBackground__"],
+html.dypro-ads [class*="playerBackgroundBlur__"],
+html.dypro-ads img[class*="interactiveSkin__"],
+html.dypro-ads .bc-wrapper:not(:has(#js-player-video, #js-player-main, .layout-Player, #js-player-asideMain, video)),
+html.dypro-ads .wm-general:not(:has(#js-player-video, #js-player-main, .layout-Player, #js-player-asideMain, video)),
+html.dypro-ads .wm-general-wrapper:not(:has(#js-player-video, #js-player-main, .layout-Player, #js-player-asideMain, video)),
+html.dypro-ads .wm-general-bgblur:not(:has(#js-player-video, #js-player-main, .layout-Player, #js-player-asideMain, video)) {
+  display: none !important;
+}
+
+html.dypro-ads .bc-wrapper:has(#js-player-video, #js-player-main, .layout-Player, #js-player-asideMain, video),
+html.dypro-ads .wm-general:has(#js-player-video, #js-player-main, .layout-Player, #js-player-asideMain, video),
+html.dypro-ads .wm-general-wrapper:has(#js-player-video, #js-player-main, .layout-Player, #js-player-asideMain, video) {
+  background-image: none !important;
+}
+
+html.dypro-ads #root:has(.wm-general, .bc-wrapper),
+html.dypro-ads body:has(.wm-general, .bc-wrapper) #root {
+  margin-top: 0 !important;
+}
+
+html.dypro-ads #js-player-asideMain {
+  top: 0 !important;
+}
+
+html.dypro-hide-enter #js-barrage-extend-container,
+html.dypro-hide-enter [class*="enterBarrage"],
+html.dypro-hide-enter [class*="Enter-"] {
+  display: none !important;
+}
+
+html.dypro-hide-bg [class*="Barrage-content"],
+html.dypro-hide-bg [class*="danmuContent"] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html.dypro-night {
+  color-scheme: dark;
+  background-color: #111514 !important;
+}
+
+/* Night mode: page canvas & layout shells */
+html.dypro-night body,
+html.dypro-night #root,
+html.dypro-night .layout-Container,
+html.dypro-night .layout-Main,
+html.dypro-night .layout-Player,
+html.dypro-night .layout-Player-main,
+html.dypro-night .layout-Player-aside,
+html.dypro-night .layout-Aside,
+html.dypro-night [class*="playerWrap__"],
+html.dypro-night [class*="mainWrap__"],
+html.dypro-night [class*="layoutMain__"],
+html.dypro-night [class*="playerBackground__"],
+html.dypro-night [class*="playerBackgroundBlur__"] {
+  background-color: #111514 !important;
+  background-image: none !important;
+  color: #e5ede9 !important;
+}
+
+/* Night mode: top navigation bar & dropdowns */
+html.dypro-night #js-header,
+html.dypro-night .Header,
+html.dypro-night .Header-wrap,
+html.dypro-night .Header-left,
+html.dypro-night .Header-right,
+html.dypro-night .Header-menu {
+  background-color: #161b19 !important;
+  background-image: none !important;
+  border-bottom-color: #2a3430 !important;
+  box-shadow: 0 1px 0 #2a3430 !important;
+  color: #e5ede9 !important;
+}
+
+html.dypro-night #js-header a,
+html.dypro-night #js-header .Header-menu-link,
+html.dypro-night #js-header .Header-link,
+html.dypro-night #js-header .public-DropMenu-link,
+html.dypro-night #js-header .Header-icon-label,
+html.dypro-night #js-header .Header-Broadcast-label,
+html.dypro-night .Header-wrap a,
+html.dypro-night .Header-wrap .Header-menu-link,
+html.dypro-night .Header-wrap .public-DropMenu-link {
+  color: #dfe8e3 !important;
+}
+
+html.dypro-night #js-header a:hover,
+html.dypro-night .Header-wrap a:hover {
+  color: #ffb82e !important;
+}
+
+html.dypro-night .Header-wrap .Search,
+html.dypro-night .Search,
+html.dypro-night .Search-box,
+html.dypro-night .Search-text,
+html.dypro-night .Search-input {
+  background-color: #1e2522 !important;
+  border-color: #2f3b36 !important;
+  color: #e5ede9 !important;
+}
+
+html.dypro-night .Search input::placeholder,
+html.dypro-night .Search-text::placeholder {
+  color: #84968e !important;
+}
+
+html.dypro-night .Header-follow-tab,
+html.dypro-night .Header-follow-tab.is-gap,
+html.dypro-night .Header-follow-panel,
+html.dypro-night .Header-history-panel,
+html.dypro-night .Header-category-panel,
+html.dypro-night .newBroadcast-box,
+html.dypro-night .hover-panel-content,
+html.dypro-night .public-DropMenu-drop,
+html.dypro-night .DropMenuList,
+html.dypro-night .Search-sug,
+html.dypro-night .Search-sug-list,
+html.dypro-night .UserInfo-drop,
+html.dypro-night .CloudGame-drop,
+html.dypro-night .Download-drop {
+  background-color: #1a211e !important;
+  background-image: none !important;
+  border-color: #2f3b36 !important;
+  color: #e5ede9 !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48) !important;
+}
+
+html.dypro-night .hover-panel-content a,
+html.dypro-night .hover-panel-content span,
+html.dypro-night .hover-panel-content p,
+html.dypro-night .newBroadcast-box a,
+html.dypro-night .newBroadcast-box span,
+html.dypro-night .public-DropMenu-drop a,
+html.dypro-night .public-DropMenu-drop span {
+  color: #dce5e0 !important;
+}
+
+/* Night mode: title / anchor info bar */
+html.dypro-night .Title,
+html.dypro-night .Title-header,
+html.dypro-night .Title-roomInfo,
+html.dypro-night [class*="title__"][class*="info__"],
+html.dypro-night [class*="titleWrap__"] {
+  background-color: #161b19 !important;
+  background-image: none !important;
+  border-color: #2a3430 !important;
+  color: #e5ede9 !important;
+}
+
+html.dypro-night [class*="title__"] [class*="roomName__"],
+html.dypro-night [class*="title__"] [class*="anchorName__"],
+html.dypro-night [class*="title__"] [class*="werbungTextTitle__"],
+html.dypro-night [class*="title__"] [class*="rankName__"],
+html.dypro-night [class*="title__"] [class*="taskName__"],
+html.dypro-night [class*="title__"] [class*="label__"],
+html.dypro-night [class*="title__"] [class*="cutLine__"],
+html.dypro-night [class*="title__"] h1,
+html.dypro-night [class*="title__"] h2,
+html.dypro-night [class*="title__"] h3,
+html.dypro-night .Title-header,
+html.dypro-night .Title-anchorName {
+  color: #e5ede9 !important;
+}
+
+html.dypro-night [class*="title__"] [class*="follow__"],
+html.dypro-night [class*="title__"] [class*="activeItem__"],
+html.dypro-night [class*="title__"] [class*="shareButton__"],
+html.dypro-night [class*="title__"] [class*="reportBtn__"],
+html.dypro-night .Title-categoryItem {
+  background-color: #1e2522 !important;
+  border-color: #2f3b36 !important;
+  color: #dfe8e3 !important;
+}
+
+html.dypro-night [class*="title__"] [class*="followNum__"],
+html.dypro-night [class*="title__"] [class*="followNum__"] span {
+  color: #b9cac2 !important;
+}
+
+/* Night mode: right barrage, rank & chat panel */
+html.dypro-night #js-player-asideMain,
+html.dypro-night .layout-Player-asideMain,
+html.dypro-night #js-player-asideTopSuspension,
+html.dypro-night .layout-Player-asideTop,
+html.dypro-night .layout-Player-rank,
+html.dypro-night .layout-Player-barrage,
+html.dypro-night .layout-Player-chat,
+html.dypro-night .Chat,
+html.dypro-night .ChatWrap,
+html.dypro-night .ChatSpeak,
+html.dypro-night .ChatSend,
+html.dypro-night .ChatToolBar,
+html.dypro-night .ChatEmotion,
+html.dypro-night .ChatTabContainer,
+html.dypro-night .ChatTabContainer-titleWraper,
+html.dypro-night .ChatTabContainer-conWraper,
+html.dypro-night .ChatTabContainer-content,
+html.dypro-night .ChatTabContainer-content.is-active,
+html.dypro-night .ChatRank,
+html.dypro-night .ChatRank-rankWraper,
+html.dypro-night .ChatRank-ranklist,
+html.dypro-night .ChatRankWeek,
+html.dypro-night .ChatRankWeek-header,
+html.dypro-night .ChatRankWeek-listContent,
+html.dypro-night .RankList,
+html.dypro-night .Barrage,
+html.dypro-night .Barrage-main,
+html.dypro-night .Barrage-list,
+html.dypro-night .Barrage-toolbar,
+html.dypro-night .MuteStatus,
+html.dypro-night .MuteStatus.is-noLogin {
+  background-color: #161b19 !important;
+  background-image: none !important;
+  border-color: #2a3430 !important;
+  color: #e5ede9 !important;
+}
+
+html.dypro-night .ChatTabContainer-titleWraper--tabli,
+html.dypro-night .ChatRankWeek-headerContent,
+html.dypro-night .ChatRankWeek-item,
+html.dypro-night .ChatRankWeek-listItem--nickname,
+html.dypro-night .RankList-name,
+html.dypro-night .Barrage-toolbarText,
+html.dypro-night .ShieldTool-checkText,
+html.dypro-night .FansMedalDialog-desc,
+html.dypro-night .UserCardReportUser-btn {
+  color: #d2dfd8 !important;
+}
+
+html.dypro-night .ChatRankWeek-listItem--index {
+  background-color: #252f2b !important;
+  color: #c8d6cf !important;
+}
+
+html.dypro-night .ChatRankWeek-listItem--score {
+  color: #9cb0a7 !important;
+}
+
+html.dypro-night .ChatTabContainer-titleWraper--tabli.is-active,
+html.dypro-night .ChatRankWeek-headerContent.is-active,
+html.dypro-night .Barrage-toolbarLock,
+html.dypro-night .Barrage-toolbarClear,
+html.dypro-night .Barrage-preview--content,
+html.dypro-night .Barrage-preview--close,
+html.dypro-night .BarrageCmd-result,
+html.dypro-night .Barrage-notice,
+html.dypro-night .AiLiveSummaryBarrage,
+html.dypro-night .Horn4Category-btn--closeTip,
+html.dypro-night .UserCardReportUser-body {
+  background-color: #1e2522 !important;
+  background-image: none !important;
+  border-color: #2f3b36 !important;
+  color: #e5ede9 !important;
+}
+
+html.dypro-night .AiLiveSummaryBarrage-title {
+  color: #f0f6f3 !important;
+}
+
+html.dypro-night .AiLiveSummaryBarrage-desc {
+  color: #b7c7bf !important;
+}
+
+html.dypro-night .Barrage-label {
+  background-color: #26302c !important;
+  border-color: #35443e !important;
+}
+
+html.dypro-night .Barrage-label,
+html.dypro-night .Barrage-label span {
+  color: #e5ede9 !important;
+}
+
+html.dypro-night .Barrage-listItem,
+html.dypro-night .Barrage-text,
+html.dypro-night .Barrage-content:not([class*="color"]):not([style*="color"]) {
+  color: #e5ede9 !important;
+}
+
+html.dypro-night .Barrage-nickName:not([style*="color"]) {
+  color: #8ec5b8 !important;
+}
+
+html.dypro-night .ChatSend-txt,
+html.dypro-night .ChatSpeak textarea,
+html.dypro-night .ChatSpeak input {
+  background-color: #1e2522 !important;
+  border-color: #2f3b36 !important;
+  color: #eef5f1 !important;
+  caret-color: #ffb82e;
+}
+
+html.dypro-night .ChatSend-txt::placeholder,
+html.dypro-night .ChatSpeak textarea::placeholder {
+  color: #82948c !important;
+}
+
+/* Night mode: interactive / gift toolbar */
+html.dypro-night .PlayerToolbar,
+html.dypro-night [class*="interactive__"],
+html.dypro-night .InteractiveGiftPanel,
+html.dypro-night .InteractiveGiftPanel-Content,
+html.dypro-night .GiftSliderPanel,
+html.dypro-night .GiftSliderPanel-Prev,
+html.dypro-night .GiftSliderPanel-Next,
+html.dypro-night .PlayerToolbar-Wealth,
+html.dypro-night .PlayerToolbar-Task,
+html.dypro-night .Backpack-panel,
+html.dypro-night .GiftExpandPanel,
+html.dypro-night .ToolbarActivityArea {
+  background-color: #161b19 !important;
+  background-image: none !important;
+  border-color: #2a3430 !important;
+  color: #e5ede9 !important;
+}
+
+html.dypro-night img[class*="interactiveSkin__"] {
+  opacity: 0 !important;
+}
+
+html.dypro-night .ToolbarGiftCard-name,
+html.dypro-night .ToolbarGiftCard-price,
+html.dypro-night .ToolbarGiftCard .is-unit,
+html.dypro-night .RoomText-item--link,
+html.dypro-night .RoomText-item--link span,
+html.dypro-night .InteractABAd-valueInfo--item,
+html.dypro-night .InteractABAd-valueInfo--item span,
+html.dypro-night .MatchCommentEnter span,
+html.dypro-night .InteractDefaultRender span,
+html.dypro-night .DiamondsFansEnter span,
+html.dypro-night .PartyEntry span,
+html.dypro-night [class*="interactive__"] span:not([class*="badge"]):not([class*="Badge"]):not([class*="tag"]):not([class*="Tag"]) {
+  color: #d6e2dc !important;
+}
+
+/* Night mode: right snapbar, bottom regions & popovers */
+html.dypro-night #js-room-snapbar,
+html.dypro-night .IconCardAdCardWrapper,
+html.dypro-night .yuba-bottom-region,
+html.dypro-night .yuba-bottom-region-loading,
+html.dypro-night [class*="Tab-module__yubatabEntry"],
+html.dypro-night [class*="Tab-module__yubatabWapper"],
+html.dypro-night [class*="RelatedGroups-module__"],
+html.dypro-night .yuba-bottom-region [class*="Card-module__"],
+html.dypro-night .yuba-bottom-region [class*="card-module__"],
+html.dypro-night .yuba-bottom-region [class*="Container-module__"],
+html.dypro-night .yuba-bottom-region [class*="Wrapper-module__"],
+html.dypro-night .yuba-bottom-region [class*="Wapper"],
+html.dypro-night .yuba-bottom-region [class*="Entry-"],
+html.dypro-night .yuba-bottom-region [class*="item-"],
+html.dypro-night .yuba-bottom-region [class*="Item-"],
+html.dypro-night .yuba-bottom-region [class*="List-module__"],
+html.dypro-night .yuba-bottom-region [class*="Feed"],
+html.dypro-night .layout-Bottom,
+html.dypro-night .Bottom,
+html.dypro-night .Bottom-main,
+html.dypro-night .RoomBottom {
+  background-color: #161b19 !important;
+  background-image: none !important;
+  border-color: #2a3430 !important;
+  color: #e5ede9 !important;
+}
+
+html.dypro-night [class*="Tab-module__yubatabItem"]:not([class*="active"]):not([class*="Active"]),
+html.dypro-night .yuba-bottom-region h1,
+html.dypro-night .yuba-bottom-region h2,
+html.dypro-night .yuba-bottom-region h3,
+html.dypro-night .yuba-bottom-region p,
+html.dypro-night .yuba-bottom-region a {
+  color: #dce6e1 !important;
+}
+
+html.dypro-night .mantine-Popover-dropdown,
+html.dypro-night .mantine-Menu-dropdown,
+html.dypro-night .mantine-Modal-content,
+html.dypro-night .mantine-Modal-header,
+html.dypro-night .dy-Modal-content,
+html.dypro-night .dy-Popover-inner,
+html.dypro-night .UserCard,
+html.dypro-night .FansMedalDialog,
+html.dypro-night .ShieldTool-list,
+html.dypro-night .Barrage-userCard {
+  background-color: #1a211e !important;
+  border-color: #2f3b36 !important;
+  color: #e5ede9 !important;
+}
+
+html.dypro-night a {
+  color: #e2c48d;
+}
+
+html.dypro-night ::-webkit-scrollbar-track {
+  background: #141816;
+}
+
+html.dypro-night ::-webkit-scrollbar-thumb {
+  background: #2f3c37;
+  border-radius: 4px;
+}
+
+html.dypro-cinema #js-header,
+html.dypro-cinema .Header,
+html.dypro-cinema .layout-Player-aside,
+html.dypro-cinema .layout-Aside,
+html.dypro-cinema [class*="Aside"] {
+  display: none !important;
+}
+
+html.dypro-cinema .layout-Player,
+html.dypro-cinema .layout-Player-main,
+html.dypro-cinema #js-player-video {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+html.dypro-fold-repeat .dypro-dup {
+  display: none !important;
+}
+
+html.dypro-no-effects .Barrage-topFloaterList,
+html.dypro-no-effects [class*="GiftEffect"],
+html.dypro-no-effects [class*="FullScreenGift"],
+html.dypro-no-effects [class*="NobleEnter"],
+html.dypro-no-effects [class*="NobleBanner"],
+html.dypro-no-effects [class*="SuperRocket"],
+html.dypro-no-effects [class*="Svga"],
+html.dypro-no-effects [class*="Vap"],
+html.dypro-no-effects [class*="EffectPlayer"],
+html.dypro-no-effects [class*="BannerFloat"],
+html.dypro-no-effects .dypro-mock-effect {
+  display: none !important;
+}
+
+html.dypro-no-pk [class*="PkBar"],
+html.dypro-no-pk [class*="PKBar"],
+html.dypro-no-pk [class*="BattleBar"],
+html.dypro-no-pk [class*="ActivityPendant"],
+html.dypro-no-pk [class*="RoomPendant"],
+html.dypro-no-pk .dypro-mock-pk {
+  display: none !important;
+}
+
+html.dypro-audio-only #js-player-video video,
+html.dypro-audio-only .layout-Player video {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+html.dypro-audio-only #js-barrage-list,
+html.dypro-audio-only [class*="Barrage-"],
+html.dypro-audio-only [class*="danmu"] {
+  visibility: hidden !important;
+}
+
+.dypro-audio-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: #08141a;
+  color: #e7f0ea;
+  text-align: center;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+}
+
+.dypro-audio-curtain > div {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 16px 20px;
+  border: 1px solid #2f555c;
+  background: #10242b;
+}
+
+.dypro-audio-curtain b {
+  color: #ffb020;
+  font-size: 16px;
+}
+
+.dypro-audio-curtain span {
+  color: #8aa399;
+  font-size: 12px;
+}
+
+#js-barrage-list > *,
+[class*="Barrage-list"] > * {
+  font-size: var(--dypro-dm-size, 16px) !important;
+}
+
+html.dypro-hide-plus .dypro-plus,
+html.dypro-hide-images .dypro-shot,
+.dypro-blocked {
+  display: none !important;
+}
+
+.dypro-hl {
+  border-left: 2px solid #ffb020 !important;
+  background: rgba(255, 176, 32, 0.14) !important;
+  padding-left: 6px !important;
+}
+
+.dypro-ts {
+  display: none;
+  margin-right: 6px;
+  color: #d7c4a1;
+  font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  opacity: 0.82;
+}
+
+html.dypro-show-time .dypro-ts {
+  display: inline;
+}
+
+.dypro-shot {
+  display: block;
+  max-width: 148px;
+  max-height: 96px;
+  margin-top: 4px;
+  border-radius: 0;
+}
+
+.dypro-plus {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  height: 16px;
+  margin: 0 0 0 6px;
+  padding: 0 5px;
+  border: 1px solid #ffb020;
+  border-radius: 0;
+  background: #10242b;
+  color: #ffb020;
+  font: 560 11px/1 "IBM Plex Mono", ui-monospace, monospace;
+  line-height: 1;
+  vertical-align: middle;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 2;
+}
+
+.dypro-plus:hover,
+.dypro-plus:focus-visible {
+  background: #ffb020;
+  color: #10242b;
+  outline: none;
+}
+
+.dypro-menu {
+  position: fixed;
+  z-index: 2147483002;
+  min-width: 180px;
+  max-width: 260px;
+  padding: 8px;
+  background: #17343c;
+  color: #e7f0ea;
+  border: 1px solid #2f555c;
+  box-shadow: 0 16px 40px rgba(8, 20, 24, 0.4);
+}
+
+.dypro-menu p {
+  margin: 0 0 8px;
+  font: 440 12px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  color: #d7c4a1;
+}
+
+.dypro-menu button {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 0;
+  background: #10242b;
+  color: #e7f0ea;
+  text-align: left;
+  cursor: pointer;
+  font: 560 13px/1.2 "Familjen Grotesk", "PingFang SC", sans-serif;
+}
+
+.dypro-menu button:hover,
+.dypro-menu button:focus-visible {
+  background: #ffb020;
+  color: #10242b;
+  outline: none;
+}
+
+.dypro-chip,
+.dypro-desk,
+.dypro-toast,
+.dypro-float,
+.dypro-wall,
+.dypro-boss,
+.dypro-rev-pop {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  letter-spacing: 0;
+}
+
+.dypro-chip {
+  position: fixed;
+  top: 76px;
+  left: 18px;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 6px 0 10px;
+  border: 1px solid #2a4a52;
+  background: #10242b;
+  color: #f3f6f2;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+  box-shadow: 0 10px 24px rgba(8, 20, 24, 0.35);
+}
+
+.dypro-chip.is-dragging {
+  cursor: grabbing;
+  opacity: 0.92;
+}
+
+.dypro-chip.is-collapsed {
+  width: 18px;
+  padding: 0;
+  justify-content: center;
+  border-color: #ffb020;
+}
+
+.dypro-chip.is-collapsed .dypro-logo-mark,
+.dypro-chip.is-collapsed .dypro-word,
+.dypro-chip.is-collapsed .dypro-chip-badge,
+.dypro-chip.is-collapsed .dypro-chip-fold {
+  display: none;
+}
+
+.dypro-logo-mark {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.dypro-brand-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid #2a4a52;
+  background: #0c1c22;
+}
+
+.dypro-brand-card .dypro-logo-badge {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.dypro-brand-card strong {
+  display: block;
+  color: #f3f6f2;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.dypro-brand-card span {
+  display: block;
+  margin-top: 3px;
+  color: #8aa399;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.dypro-chip-badge {
+  padding: 2px 5px;
+  background: #17343c;
+  border: 1px solid #2f555c;
+  color: #d7c4a1;
+  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dypro-chip-badge.is-hype {
+  background: #ffb020;
+  border-color: #ffb020;
+  color: #10242b;
+}
+
+.dypro-chip-fold {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8aa399;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dypro-chip-fold:hover {
+  color: #ffb020;
+}
+
+.dypro-chip.is-right .dypro-chip-fold {
+  transform: rotate(180deg);
+}
+
+.dypro-chip:focus-visible,
+.dypro-desk button:focus-visible,
+.dypro-desk summary:focus-visible,
+.dypro-desk input:focus-visible,
+.dypro-desk select:focus-visible,
+.dypro-desk textarea:focus-visible,
+.dypro-wall button:focus-visible,
+.dypro-wall input:focus-visible {
+  outline: 2px solid #ffb020;
+  outline-offset: 2px;
+}
+
+.dypro-tally {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffb020;
+  box-shadow: 0 0 0 3px rgba(255, 176, 32, 0.18);
+}
+
+.dypro-tally.is-live {
+  background: #ff4d3a;
+  box-shadow: 0 0 0 3px rgba(255, 77, 58, 0.2);
+  animation: dypro-blink 1.4s steps(2, end) infinite;
+}
+
+.dypro-word {
+  font-weight: 680;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+}
+
+.dypro-desk {
+  position: fixed;
+  top: 122px;
+  left: 18px;
+  z-index: 2147483001;
+  display: none;
+  width: min(440px, calc(100vw - 28px));
+  max-height: min(640px, calc(100vh - 146px));
+  max-height: min(640px, calc(100dvh - 146px));
+  background: #10242b;
+  color: #e7f0ea;
+  box-shadow: 0 24px 60px rgba(8, 20, 24, 0.45);
+}
+
+.dypro-desk.is-open {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.dypro-desk::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-top: 16px solid #ffb020;
+  border-right: 16px solid transparent;
+}
+
+.dypro-rail {
+  display: flex;
+  flex: 0 0 76px;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  padding: 22px 8px 12px;
+  background: #0c1c22;
+  overflow: auto;
+}
+
+.dypro-game {
+  display: none;
+  margin-top: 12px;
+}
+
+.dypro-game.is-on {
+  display: block;
+}
+
+.dypro-embed {
+  max-height: min(480px, calc(100vh - 300px));
+  overflow: auto;
+  color: #e7f0ea;
+  font-family: "Familjen Grotesk", "PingFang SC", "Noto Sans SC", sans-serif;
+}
+
+.dypro-embed #bigwm-host {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  z-index: auto !important;
+  color: #e7f0ea;
+}
+
+.dypro-embed #px-simple .px-drag,
+.dypro-embed #px-simple .px-mini-btn,
+.dypro-embed #px-simple .px-x,
+.dypro-embed #px-dock .px-drag,
+.dypro-embed #px-dock .px-mini-btn {
+  display: none !important;
+}
+
+.dypro-embed #px-ui,
+.dypro-embed #px-simple,
+.dypro-embed #px-dock {
+  background: transparent !important;
+  color: #e7f0ea !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  width: 100% !important;
+  max-height: none !important;
+  padding: 0 !important;
+  font: 440 13px/1.45 "Familjen Grotesk", "PingFang SC", "Noto Sans SC", sans-serif !important;
+}
+
+.dypro-embed #px-simple .px-sh,
+.dypro-embed #px-dock .px-head {
+  margin: 0 0 8px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid #2a4a52;
+  background: transparent;
+}
+
+.dypro-embed #px-simple .px-sh b,
+.dypro-embed #px-dock .px-head b {
+  color: #f3f6f2;
+  font: 680 16px/1 "Familjen Grotesk", "PingFang SC", sans-serif;
+}
+
+.dypro-embed #px-dock .px-tabs {
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.dypro-embed button,
+.dypro-embed input,
+.dypro-embed select,
+.dypro-embed textarea,
+.dypro-embed .px-chip,
+.dypro-embed .px-tab {
+  border-radius: 0 !important;
+}
+
+.dypro-embed #px-dock .px-tab,
+.dypro-embed #px-simple button,
+.dypro-embed #px-dock button,
+.dypro-embed #px-dock .px-chip,
+.dypro-embed #px-simple .px-chip,
+.dypro-embed #px-dock .px-num button,
+.dypro-embed #px-dock .px-pmove button {
+  border: 1px solid #2f555c;
+  border-radius: 0;
+  background: #17343c;
+  color: #e7f0ea;
+  box-shadow: none;
+  font: 560 13px/1 "Familjen Grotesk", "PingFang SC", sans-serif;
+}
+
+.dypro-embed #px-dock .px-tab.on,
+.dypro-embed #px-dock button.px-save,
+.dypro-embed #px-simple .px-chip.on,
+.dypro-embed #px-dock .px-chip.on {
+  background: #ffb020;
+  border-color: #ffb020;
+  color: #10242b;
+}
+
+.dypro-embed #px-dock .px-tab .px-dot,
+.dypro-embed #px-dock .px-sec-h .px-dot {
+  background: #ffb020;
+}
+
+.dypro-embed #px-dock .px-tab .px-dot.off,
+.dypro-embed #px-dock .px-sec-h .px-dot.off {
+  background: #2a4a52;
+}
+
+.dypro-embed #px-dock .px-sec,
+.dypro-embed #px-dock .px-plist,
+.dypro-embed #px-dock .px-pitem,
+.dypro-embed #px-simple .px-sprogress,
+.dypro-embed #px-simple .px-sstats,
+.dypro-embed #px-simple .px-battleline,
+.dypro-embed #px-dock .px-st,
+.dypro-embed #px-dock .px-health,
+.dypro-embed #px-dock .px-hitem,
+.dypro-embed #px-simple-st {
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid #2a4a52;
+  background: transparent;
+  box-shadow: none;
+  color: #d7c4a1;
+}
+
+.dypro-embed #px-simple-st,
+.dypro-embed #px-dock .px-st,
+.dypro-embed #px-dock .px-health,
+.dypro-embed #px-dock .px-hitem,
+.dypro-embed #px-simple .px-battleline,
+.dypro-embed #px-dock .px-hint,
+.dypro-embed #px-simple .px-unit {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  color: #d7c4a1;
+}
+
+.dypro-embed #px-dock .px-sec-h,
+.dypro-embed #px-dock .px-row label,
+.dypro-embed #px-simple .px-row label,
+.dypro-embed #px-dock .px-sw,
+.dypro-embed #px-simple .px-sw,
+.dypro-embed #px-simple .px-sprogress,
+.dypro-embed #px-simple .px-sstats span {
+  color: #e7f0ea;
+  background: transparent;
+}
+
+.dypro-embed #px-dock .px-sec-h {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.dypro-embed #px-simple b,
+.dypro-embed #px-dock b,
+.dypro-embed #px-simple .px-sstats b,
+.dypro-embed #px-simple .px-sprogress b {
+  color: #ffb020;
+}
+
+.dypro-embed #px-dock input[type="text"],
+.dypro-embed #px-dock input[type="number"],
+.dypro-embed #px-dock input[type="time"],
+.dypro-embed #px-dock select,
+.dypro-embed #px-dock textarea,
+.dypro-embed #px-simple input[type="text"],
+.dypro-embed #px-simple input[type="number"],
+.dypro-embed #px-simple select {
+  border: 1px solid #2f555c;
+  border-radius: 0;
+  background: #17343c;
+  color: #f3f6f2;
+  font: 440 13px/1.4 "Familjen Grotesk", "PingFang SC", sans-serif;
+}
+
+.dypro-embed input[type="checkbox"],
+.dypro-embed input[type="range"] {
+  accent-color: #ffb020;
+}
+
+.dypro-embed #px-simple .px-sh,
+.dypro-embed #px-dock .px-title-wrap {
+  display: none;
+}
+
+.dypro-embed #px-dock .px-head,
+.dypro-embed #px-dock .px-title-wrap,
+.dypro-embed #px-dock .px-head-acts,
+.dypro-embed #px-dock .px-unit,
+.dypro-embed #px-dock .px-hmeta,
+.dypro-embed #px-dock .px-hint,
+.dypro-embed #px-simple .px-unit {
+  color: #8aa399;
+}
+
+.dypro-embed #px-dock .px-pno,
+.dypro-embed #px-dock .px-history-summary b,
+.dypro-embed #px-dock .px-hitem b,
+.dypro-embed #px-dock .px-st b {
+  color: #ffb020;
+}
+
+.dypro-embed #px-dock .px-history-summary,
+.dypro-embed #px-dock .px-hint {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.dypro-embed #px-dock .px-history-summary {
+  margin: 0;
+  padding: 8px 0;
+  border-top: 1px solid #2a4a52;
+  color: #d7c4a1;
+}
+
+.dypro-embed #px-dock .px-st,
+.dypro-embed #px-dock .px-st * {
+  color: #d7c4a1 !important;
+}
+
+.dypro-embed #px-dock .px-st b {
+  color: #ffb020 !important;
+}
+
+.dypro-embed #px-dock .px-health.ok,
+.dypro-embed #px-dock .px-health.updated {
+  border-left-color: #ffb020;
+}
+
+.dypro-embed #px-dock .px-health.warn {
+  border-left-color: #ff4d3a;
+}
+
+#dypro-desk .dypro-embed #px-dock #px-perm-award,
+#dypro-desk .dypro-embed #px-dock #px-yuba-now,
+#dypro-desk .dypro-embed #px-dock #px-perm-award:hover,
+#dypro-desk .dypro-embed #px-dock #px-yuba-now:hover {
+  border: 1px solid #2f555c;
+  border-radius: 0;
+  background: #17343c;
+  color: #e7f0ea;
+}
+
+.dypro-embed #px-dock .px-scroll {
+  scrollbar-color: #2f555c transparent;
+}
+
+.dypro-embed #px-dock :focus-visible,
+.dypro-embed #px-simple :focus-visible {
+  outline-color: #ffb020;
+}
+
+.dypro-embed #px-dock .px-head {
+  justify-content: flex-start;
+  border-bottom: 0;
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.dypro-embed #px-dock .px-min {
+  border: 1px solid #2f555c;
+  border-radius: 0;
+  background: #17343c;
+  color: #e7f0ea;
+  padding: 7px 10px;
+  font-size: 0;
+  line-height: 1;
+}
+
+.dypro-embed #px-dock .px-min::before {
+  content: "返回";
+  font: 560 13px/1 "Familjen Grotesk", "PingFang SC", sans-serif;
+  color: #e7f0ea;
+}
+
+.dypro-rail button {
+  border: 0;
+  background: transparent;
+  color: #8aa399;
+  text-align: left;
+  padding: 8px 8px;
+  cursor: pointer;
+  font: 560 13px/1 "Familjen Grotesk", "PingFang SC", sans-serif;
+}
+
+.dypro-rail button[aria-selected="true"] {
+  background: #17343c;
+  color: #f3f6f2;
+  box-shadow: inset 2px 0 0 #ffb020;
+}
+
+#dypro-desk,
+#dypro-desk * {
+  scrollbar-width: thin;
+  scrollbar-color: #2a4a52 transparent;
+}
+
+#dypro-desk::-webkit-scrollbar,
+#dypro-desk *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+#dypro-desk::-webkit-scrollbar-track,
+#dypro-desk *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#dypro-desk::-webkit-scrollbar-thumb,
+#dypro-desk *::-webkit-scrollbar-thumb {
+  background: #2a4a52;
+}
+
+#dypro-desk .dypro-embed #px-dock .px-scroll {
+  scrollbar-color: #2a4a52 transparent;
+}
+
+#dypro-desk .dypro-embed #px-dock .px-scroll::-webkit-scrollbar-thumb {
+  background: #2a4a52;
+  border-radius: 0;
+}
+
+#dypro-desk .dypro-embed #px-dock .px-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dypro-embed #px-simple label.px-sw:has(#px-s-run) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.dypro-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px 16px 14px;
+}
+
+.dypro-main h2 {
+  margin: 0 0 4px;
+  font: 680 22px/1 "Familjen Grotesk", "PingFang SC", sans-serif;
+}
+
+.dypro-lead {
+  margin: 0 0 14px;
+  color: #8aa399;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.dypro-section {
+  display: none;
+}
+
+.dypro-section.is-on {
+  display: block;
+}
+
+.dypro-about p {
+  margin: 0;
+  padding: 8px 0;
+  border-top: 1px solid #2a4a52;
+  color: #d5e4dc;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.dypro-about p:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.dypro-row,
+.dypro-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  border-top: 1px solid #2a4a52;
+  font-size: 14px;
+}
+
+.dypro-row b {
+  font-weight: 560;
+  color: #f3f6f2;
+}
+
+.dypro-row a {
+  color: #ffb020;
+  text-decoration: none;
+}
+
+.dypro-row a:hover {
+  text-decoration: underline;
+}
+
+.dypro-switch input {
+  appearance: none;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: 99px;
+  background: #2a4a52;
+  position: relative;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.dypro-switch input::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #f3f6f2;
+  transition: transform 160ms ease;
+}
+
+.dypro-switch input:checked {
+  background: #ffb020;
+}
+
+.dypro-switch input:checked::after {
+  transform: translateX(16px);
+}
+
+.dypro-field {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  font-size: 13px;
+  color: #8aa399;
+}
+
+.dypro-field input,
+.dypro-field textarea,
+.dypro-field select,
+.dypro-inline input,
+.dypro-inline select {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #2f555c;
+  border-radius: 0;
+  background: #17343c;
+  color: #f3f6f2;
+  padding: 8px 10px;
+  font: 440 14px/1.4 "Familjen Grotesk", "PingFang SC", sans-serif;
+}
+
+.dypro-field input[type="range"] {
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  accent-color: #ffb020;
+}
+
+.dypro-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.dypro-inline input,
+.dypro-inline select {
+  width: auto;
+  min-width: 0;
+}
+
+.dypro-inline > input,
+.dypro-inline > select,
+.dypro-inline > button {
+  flex: 1 1 72px;
+}
+
+.dypro-knight-actions,
+.dypro-melon-actions,
+.dypro-fish-actions {
+  margin: 0 0 8px;
+}
+
+.dypro-knight-actions button,
+.dypro-melon-actions button,
+.dypro-fish-actions button {
+  border: 1px solid #2f555c;
+  border-radius: 0;
+  background: #17343c;
+  color: #e7f0ea;
+  padding: 7px 14px;
+  cursor: pointer;
+  font: 560 13px/1 "Familjen Grotesk", "PingFang SC", sans-serif;
+}
+
+.dypro-knight-actions button[aria-pressed="true"],
+.dypro-melon-actions button[aria-pressed="true"],
+.dypro-fish-actions button[aria-pressed="true"] {
+  background: #ffb020;
+  border-color: #ffb020;
+  color: #10242b;
+}
+
+.dypro-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dypro-seg button,
+.dypro-go,
+.dypro-ghost,
+.dypro-menu button,
+.dypro-rail button,
+#dypro-chip,
+.dypro-float button,
+.dypro-wall button {
+  border-radius: 0;
+}
+
+.dypro-seg button,
+.dypro-go,
+.dypro-ghost {
+  border: 1px solid #2f555c;
+  background: #17343c;
+  color: #e7f0ea;
+  padding: 7px 10px;
+  cursor: pointer;
+  font: 560 13px/1 "Familjen Grotesk", "PingFang SC", sans-serif;
+}
+
+.dypro-seg button[aria-pressed="true"],
+.dypro-go {
+  background: #ffb020;
+  border-color: #ffb020;
+  color: #10242b;
+}
+
+.dypro-note,
+.dypro-log,
+.dypro-list {
+  margin: 8px 0 0;
+  color: #d7c4a1;
+  font: 440 12px/1.45 "IBM Plex Mono", ui-monospace, monospace;
+}
+
+.dypro-list {
+  padding: 0;
+  list-style: none;
+  max-height: 140px;
+  overflow: auto;
+}
+
+.dypro-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid #2a4a52;
+}
+
+.dypro-toasts {
+  position: fixed;
+  left: 10px;
+  bottom: 10px;
+  z-index: 2147483003;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100vw - 20px));
+  pointer-events: none;
+}
+
+.dypro-toast {
+  position: relative;
+  margin: 0 0 10px;
+  overflow: hidden;
+  border-radius: 0;
+  color: #fff;
+  pointer-events: auto;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+  animation: dypro-toast-in 180ms ease-out;
+}
+
+.dypro-toast.is-out {
+  animation: dypro-toast-out 220ms ease-in forwards;
+}
+
+.dypro-toast--success { background: #64ce83; }
+.dypro-toast--warning { background: #ff7f48; }
+.dypro-toast--error { background: #e74c3c; }
+.dypro-toast--info { background: #3ea2ff; }
+
+.dypro-toast__body {
+  padding: 10px 28px 10px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.dypro-toast__close {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dypro-toast__close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+
+.dypro-toast__bar {
+  height: 4px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.dypro-float {
+  position: fixed;
+  left: 16px;
+  z-index: 2147482990;
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  height: 208px;
+  min-width: 240px;
+  min-height: 160px;
+  resize: both;
+  overflow: hidden;
+  background: #10242b;
+  color: #e7f0ea;
+  border: 1px solid #2a4a52;
+  box-shadow: 0 16px 40px rgba(8, 20, 24, 0.4);
+}
+
+.dypro-float.is-dragging iframe {
+  pointer-events: none;
+}
+
+.dypro-float header {
+  display: flex;
+  flex: 0 0 28px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px;
+  background: #0c1c22;
+  cursor: move;
+  font: 560 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dypro-float header button {
+  border: 0;
+  background: transparent;
+  color: #f3f6f2;
+  cursor: pointer;
+}
+
+.dypro-float iframe,
+.dypro-float .dypro-stage {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  border: 0;
+  background: #08141a;
+}
+
+.dypro-wall {
+  position: fixed;
+  inset: 10px;
+  z-index: 2147483002;
+  display: none;
+  flex-direction: column;
+  min-width: 0;
+  background: #08141a;
+  color: #e7f0ea;
+  box-shadow: 0 24px 60px rgba(8, 20, 24, 0.55);
+}
+
+.dypro-wall.is-open {
+  display: flex;
+}
+
+.dypro-wall-bar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 8px;
+  background: #0c1c22;
+}
+
+.dypro-wall-bar .dypro-seg {
+  min-width: 0;
+}
+
+.dypro-wall-grid {
+  flex: 1 1 auto;
+  display: grid;
+  gap: 2px;
+  min-height: 0;
+  padding: 2px;
+  background: #061014;
+}
+
+.dypro-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #0c1c22;
+}
+
+.dypro-cell header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  background: rgba(8, 20, 24, 0.92);
+  font: 560 12px/1 "IBM Plex Mono", ui-monospace, monospace;
+}
+
+.dypro-cell header span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dypro-cell header span:last-child {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.dypro-cell header button {
+  border: 0;
+  background: transparent;
+  color: #f3f6f2;
+  cursor: pointer;
+  padding: 0 4px;
+  font: inherit;
+}
+
+.dypro-cell header button[aria-pressed="false"] {
+  opacity: 0.45;
+}
+
+.dypro-cell iframe,
+.dypro-wall .dypro-stage,
+.dypro-screen,
+.dypro-screen video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #08141a;
+}
+
+.dypro-cell > .dypro-screen {
+  position: relative;
+  inset: auto;
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+.dypro-screen video {
+  object-fit: contain;
+  background: #000;
+}
+
+.dypro-cell:fullscreen {
+  background: #000;
+}
+
+.dypro-wait {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 28px 12px 12px;
+  color: #d7c4a1;
+  text-align: center;
+  pointer-events: none;
+  font: 560 14px/1.3 "IBM Plex Mono", ui-monospace, monospace;
+}
+
+.dypro-screen.is-on .dypro-wait {
+  display: none;
+}
+
+.dypro-fly {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dypro-fly b {
+  position: absolute;
+  left: 0;
+  white-space: nowrap;
+  font: 600 14px/1.2 "PingFang SC", "Microsoft YaHei", sans-serif;
+  text-shadow: 0 1px 1px #000, 0 0 2px #000;
+  animation: dypro-fly var(--t, 8s) linear forwards;
+}
+
+.dypro-wall .dypro-stage {
+  display: grid;
+  place-items: center;
+  color: #d7c4a1;
+  font: 560 14px/1.3 "IBM Plex Mono", ui-monospace, monospace;
+}
+
+.dypro-add {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: #8aa399;
+  cursor: pointer;
+}
+
+.dypro-add b {
+  color: #ffb020;
+  font: 560 18px/1 "IBM Plex Mono", ui-monospace, monospace;
+  font-weight: 560;
+}
+
+.dypro-add:hover,
+.dypro-add:focus-visible {
+  color: #f3f6f2;
+  background: rgba(255, 176, 32, 0.08);
+}
+
+.dypro-cell form {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 10px;
+}
+
+.dypro-cell form input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #2f555c;
+  background: #17343c;
+  color: #f3f6f2;
+  padding: 8px 10px;
+  font: 440 14px/1.4 "Familjen Grotesk", "PingFang SC", sans-serif;
+}
+
+.dypro-cell form .dypro-inline {
+  flex-wrap: nowrap;
+}
+
+.dypro-meter {
+  font: 560 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #ffb020;
+}
+
+.dypro-desk button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.dypro-onboard {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 10px;
+  border: 1px solid #ffb020;
+  background: rgba(255, 176, 32, 0.08);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.dypro-onboard[hidden] {
+  display: none;
+}
+
+.dypro-onboard b {
+  display: block;
+  margin-bottom: 2px;
+  color: #ffb020;
+  font-size: 13px;
+}
+
+.dypro-onboard span {
+  color: #d5e4dc;
+}
+
+.dypro-onboard button {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.dypro-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 4px;
+  border: 1px solid #2f555c;
+  background: #17343c;
+  color: #d7c4a1;
+  font: 500 10px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-style: normal;
+  vertical-align: 1px;
+}
+
+.dypro-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dypro-mini-btn {
+  border: 1px solid #2f555c;
+  border-radius: 0;
+  background: #17343c;
+  color: #d7c4a1;
+  padding: 3px 7px;
+  cursor: pointer;
+  font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dypro-mini-btn:hover {
+  border-color: #ffb020;
+  color: #ffb020;
+}
+
+.dypro-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dypro-grid-3 label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: #8aa399;
+}
+
+.dypro-spark {
+  padding: 6px 6px 2px;
+  border: 1px solid #2a4a52;
+  background: #0c1c22;
+}
+
+.dypro-spark svg {
+  display: block;
+}
+
+.dypro-collected li {
+  align-items: center;
+}
+
+.dypro-c-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+
+.dypro-c-text em {
+  font-style: normal;
+  color: #8aa399;
+}
+
+.dypro-c-acts {
+  display: inline-flex;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.dypro-c-acts button {
+  border: 1px solid #2f555c;
+  border-radius: 0;
+  background: #17343c;
+  color: #e7f0ea;
+  padding: 2px 6px;
+  cursor: pointer;
+  font: 500 11px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dypro-c-acts button:hover {
+  background: #ffb020;
+  border-color: #ffb020;
+  color: #10242b;
+}
+
+.dypro-bag-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dypro-bag-chip {
+  border: 1px solid #2f555c;
+  border-radius: 0;
+  background: #17343c;
+  color: #e7f0ea;
+  padding: 5px 8px;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.dypro-bag-chip[aria-pressed="true"] {
+  background: #ffb020;
+  border-color: #ffb020;
+  color: #10242b;
+}
+
+.dypro-exp {
+  font-style: normal;
+  color: #ff4d3a;
+  font-weight: 600;
+}
+
+.dypro-bag-chip[aria-pressed="true"] .dypro-exp {
+  color: #10242b;
+}
+
+.dypro-bag-card {
+  padding: 8px 10px;
+  border: 1px solid #2a4a52;
+  background: #0c1c22;
+  color: #d5e4dc;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.dypro-bag-card b {
+  color: #ffb020;
+}
+
+.dypro-exp-line {
+  color: #ff7f48;
+}
+
+.dypro-warn-banner {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid #ff7f48;
+  background: rgba(255, 127, 72, 0.12);
+  color: #ffd7c4;
+  font-size: 12px;
+}
+
+.dypro-warn-banner[hidden] {
+  display: none;
+}
+
+.dypro-progress-wrap {
+  margin-top: 10px;
+}
+
+.dypro-progress-track {
+  height: 4px;
+  background: #0c1c22;
+  border: 1px solid #2a4a52;
+  overflow: hidden;
+}
+
+.dypro-progress-bar {
+  height: 100%;
+  width: 0;
+  background: #ffb020;
+  transition: width 180ms ease;
+}
+
+.dypro-steps {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid #2a4a52;
+  background: #0c1c22;
+  font-size: 12px;
+}
+
+.dypro-steps[hidden] {
+  display: none;
+}
+
+.dypro-steps li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-top: 1px solid #17343c;
+  color: #8aa399;
+}
+
+.dypro-steps li:first-child {
+  border-top: 0;
+}
+
+.dypro-steps li[data-state="run"] {
+  color: #ffb020;
+}
+
+.dypro-steps li[data-state="ok"] {
+  color: #7ac84b;
+}
+
+.dypro-steps li[data-state="err"] {
+  color: #ff7f48;
+}
+
+.dypro-steps li b {
+  font-weight: 500;
+  text-align: right;
+}
+
+.dypro-keys {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 12px;
+  padding: 8px 10px;
+  border: 1px solid #2a4a52;
+  background: #0c1c22;
+  font-size: 12px;
+}
+
+.dypro-keys > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #d5e4dc;
+}
+
+.dypro-keys kbd {
+  padding: 2px 6px;
+  border: 1px solid #2f555c;
+  background: #17343c;
+  color: #ffb020;
+  font: 600 11px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dypro-toast__act {
+  margin-left: 6px;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 0;
+  background: rgba(0, 0, 0, 0.2);
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dypro-toast__act:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.dypro-boss {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483005;
+  display: grid;
+  place-items: center;
+  background: #f4f5f7;
+  color: #2c343d;
+}
+
+.dypro-boss-card {
+  width: min(420px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid #d5dbe2;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.dypro-boss-head {
+  margin: 0 0 8px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.dypro-boss-card p {
+  margin: 0 0 14px;
+  color: #5b6673;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dypro-boss-card .dypro-ghost {
+  background: #f0f2f5;
+  border-color: #cfd6de;
+  color: #2c343d;
+}
+
+.dypro-cell header button[data-audio][aria-pressed="true"] {
+  color: #ffb020;
+}
+
+.dypro-wall-follows {
+  display: grid;
+  gap: 6px;
+  min-height: 0;
+  max-height: 120px;
+  overflow: auto;
+  padding-top: 4px;
+  border-top: 1px solid #2a4a52;
+}
+
+.dypro-wall-follows-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #8aa399;
+}
+
+.dypro-wall-follows-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dypro-follow-chip {
+  border: 1px solid #2f555c;
+  border-radius: 0;
+  background: #17343c;
+  color: #e7f0ea;
+  padding: 4px 7px;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.dypro-follow-chip b {
+  font-weight: 600;
+  color: #ffb020;
+}
+
+.dypro-follow-chip:hover {
+  border-color: #ffb020;
+  background: #234852;
+}
+
+.dypro-brand-card span a {
+  color: #ffb020;
+  text-decoration: none;
+}
+
+.dypro-brand-card span a:hover {
+  text-decoration: underline;
+}
+
+.dypro-quickbar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin: -2px 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #2a4a52;
+}
+
+.dypro-quickbar button {
+  border: 1px solid #2f555c;
+  border-radius: 0;
+  background: #17343c;
+  color: #e7f0ea;
+  padding: 6px 4px;
+  cursor: pointer;
+  font: 560 12px/1.15 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dypro-quickbar button:hover {
+  border-color: #ffb020;
+  background: #234852;
+}
+
+.dypro-quickbar button[aria-pressed="true"] {
+  background: #ffb020;
+  border-color: #ffb020;
+  color: #10242b;
+  font-weight: 680;
+}
+
+.dypro-rail button {
+  position: relative;
+}
+
+.dypro-rail button.has-active::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: #ffb020;
+}
+
+.dypro-fold {
+  margin: 10px 0;
+  border: 1px solid #2a4a52;
+  background: #0c1c22;
+}
+
+.dypro-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  color: #e7f0ea;
+  font-size: 13px;
+  font-weight: 560;
+}
+
+.dypro-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dypro-fold > summary:hover {
+  background: #132a32;
+}
+
+.dypro-fold-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dypro-fold-title::before {
+  content: "▸";
+  display: inline-block;
+  color: #8aa399;
+  font-size: 11px;
+  transition: transform 140ms ease;
+}
+
+.dypro-fold[open] > summary .dypro-fold-title::before {
+  transform: rotate(90deg);
+  color: #ffb020;
+}
+
+.dypro-fold-meta {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border: 1px solid #2a4a52;
+  background: #10242b;
+  color: #8aa399;
+  font: 500 11px/1.15 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-style: normal;
+}
+
+.dypro-fold-meta.is-active {
+  border-color: rgba(255, 176, 32, 0.55);
+  background: rgba(255, 176, 32, 0.14);
+  color: #ffb020;
+}
+
+.dypro-fold-body {
+  padding: 6px 10px 10px;
+  border-top: 1px solid #2a4a52;
+}
+
+.dypro-fold-body > .dypro-switch:first-child {
+  border-top: 0;
+}
+
+.dypro-fold-body > .dypro-field:first-child {
+  margin-top: 4px;
+}
+
+.dypro-fold-body > .dypro-field:last-child {
+  margin-bottom: 2px;
+}
+
+.dypro-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dypro-pills button {
+  flex: 1 1 0;
+  border: 1px solid #2f555c;
+  border-radius: 0;
+  background: #17343c;
+  color: #d5e4dc;
+  padding: 5px 6px;
+  cursor: pointer;
+  font: 560 12px/1.1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dypro-pills button:hover {
+  border-color: #ffb020;
+}
+
+.dypro-pills button[aria-pressed="true"] {
+  background: #ffb020;
+  border-color: #ffb020;
+  color: #10242b;
+  font-weight: 700;
+}
+
+.dypro-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dypro-grid-2 label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: #8aa399;
+}
+
+.dypro-toggle-btn {
+  width: 100%;
+  border: 1px solid #ffb020;
+  border-radius: 0;
+  background: #ffb020;
+  color: #10242b;
+  padding: 8px 12px;
+  cursor: pointer;
+  font: 680 13px/1.2 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+.dypro-toggle-btn[aria-pressed="true"] {
+  background: #3a1f1d;
+  border-color: #ff4d3a;
+  color: #ffd7c4;
+}
+
+[data-game-tab].is-running {
+  position: relative;
+  padding-right: 18px;
+}
+
+[data-game-tab].is-running::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: #ff4d3a;
+}
+
+.dypro-hero-btn {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+}
+
+.dypro-hero-btn b {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.dypro-hero-btn span {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.82;
+}
+
+.dypro-keys-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+}
+
+.dypro-keys-grid > div {
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+/* Revenue hover popover & tab */
+.dypro-rev-pop {
+  position: fixed;
+  z-index: 2147483003;
+  display: none;
+  width: min(312px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 10px 11px;
+  border: 1px solid #2f555c;
+  background: #0d2128;
+  color: #e7f0ea;
+  box-shadow: 0 18px 42px rgba(4, 12, 16, 0.58);
+}
+
+.dypro-rev-pop.is-open {
+  display: grid;
+  gap: 8px;
+}
+
+.dypro-rev-head,
+.dypro-rev-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dypro-rev-banner {
+  padding: 8px 10px;
+  border: 1px solid #2a4a52;
+  background: #0c1c22;
+}
+
+.dypro-rev-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dypro-rev-who strong {
+  font-size: 13px;
+  font-weight: 680;
+  color: #f3f6f2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dypro-rev-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5c7570;
+}
+
+.dypro-rev-dot.is-live {
+  background: #5fd36f;
+  box-shadow: 0 0 0 3px rgba(95, 211, 111, 0.18);
+}
+
+.dypro-rev-tag {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border: 1px solid #2f555c;
+  background: #17343c;
+  color: #d7c4a1;
+  font: 500 10px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dypro-rev-total {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: #8aa399;
+  white-space: nowrap;
+}
+
+.dypro-rev-total b {
+  color: #ffb020;
+  font: 680 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dypro-rev-icon {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #2f555c;
+  background: #17343c;
+  color: #d7c4a1;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.dypro-rev-icon:hover {
+  border-color: #ffb020;
+  color: #ffb020;
+}
+
+.dypro-rev-state,
+.dypro-rev-empty {
+  padding: 12px 10px;
+  border: 1px dashed #2a4a52;
+  background: #0c1c22;
+  color: #8aa399;
+  font-size: 12px;
+  text-align: center;
+}
+
+.dypro-rev-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dypro-rev-kpi {
+  display: grid;
+  gap: 2px;
+  padding: 7px 8px;
+  border: 1px solid #2a4a52;
+  background: #10242b;
+  min-width: 0;
+}
+
+.dypro-rev-kpi span {
+  font-size: 11px;
+  color: #8aa399;
+}
+
+.dypro-rev-kpi b {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-wrap: wrap;
+  color: #f3f6f2;
+  font: 700 14px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dypro-rev-kpi small {
+  font-size: 10px;
+  color: #8aa399;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dypro-rev-delta {
+  font-style: normal;
+  font: 600 10px/1.1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 1px 4px;
+}
+
+.dypro-rev-delta.is-up {
+  color: #7ee38b;
+  background: rgba(95, 211, 111, 0.14);
+}
+
+.dypro-rev-delta.is-down {
+  color: #ff8e7a;
+  background: rgba(255, 77, 58, 0.14);
+}
+
+.dypro-rev-delta.is-flat {
+  color: #9cb5ad;
+  background: rgba(156, 181, 173, 0.12);
+}
+
+.dypro-rev-top {
+  display: grid;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid #2a4a52;
+}
+
+.dypro-rev-sub {
+  font-size: 11px;
+  color: #8aa399;
+}
+
+.dypro-rev-sup-list {
+  display: grid;
+  gap: 6px;
+}
+
+.dypro-rev-sup-item {
+  display: grid;
+  gap: 3px;
+}
+
+.dypro-rev-sup-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.dypro-rev-rank {
+  flex: 0 0 22px;
+  color: #ffb020;
+  font: 680 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dypro-rev-nick {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #e7f0ea;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dypro-rev-gifts {
+  flex: 0 0 auto;
+  color: #8aa399;
+  font: 500 10px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dypro-rev-amt {
+  flex: 0 0 auto;
+  color: #f3f6f2;
+  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dypro-rev-pct {
+  flex: 0 0 34px;
+  text-align: right;
+  color: #d7c4a1;
+  font: 500 10px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dypro-rev-meter {
+  height: 3px;
+  background: #17343c;
+  overflow: hidden;
+}
+
+.dypro-rev-meter span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #ffb020, #ff7a2e);
+}
+
+.dypro-rev-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #2a4a52;
+}
+
+.dypro-rev-foot button,
+.dypro-rev-foot a,
+.dypro-rev-ext {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 8px;
+  border: 1px solid #2f555c;
+  background: #17343c;
+  color: #e7f0ea;
+  text-decoration: none;
+  cursor: pointer;
+  font: 560 11px/1.1 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+.dypro-rev-foot button.is-primary {
+  flex: 1 1 auto;
+  border-color: #ffb020;
+  background: #ffb020;
+  color: #10242b;
+  font-weight: 680;
+}
+
+.dypro-rev-foot button:hover,
+.dypro-rev-foot a:hover,
+.dypro-rev-ext:hover {
+  border-color: #ffb020;
+  color: #ffb020;
+}
+
+.dypro-rev-foot button.is-primary:hover {
+  background: #ffc04a;
+  color: #10242b;
+}
+
+.dypro-rev-search input {
+  min-width: 0;
+}
+
+.dypro-rev-body {
+  display: grid;
+  gap: 10px;
+}
+
+.dypro-rev-block {
+  display: grid;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid #2a4a52;
+  background: #0c1c22;
+}
+
+.dypro-rev-block-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e7f0ea;
+}
+
+.dypro-rev-block-hd small {
+  color: #8aa399;
+  font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dypro-rev-block-hd .dypro-pills {
+  flex: 0 0 auto;
+  gap: 4px;
+}
+
+.dypro-rev-block-hd .dypro-pills button {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  font-size: 11px;
+}
+
+.dypro-rev-chart-head {
+  font-size: 11px;
+  color: #d7c4a1;
+  margin-bottom: 6px;
+}
+
+.dypro-rev-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 86px;
+  padding-top: 4px;
+}
+
+.dypro-rev-bars.is-dense {
+  gap: 2px;
+}
+
+.dypro-rev-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.dypro-rev-bar-track {
+  flex: 1 1 auto;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(23, 52, 60, 0.45);
+}
+
+.dypro-rev-bar-track span {
+  display: block;
+  width: 100%;
+  background: linear-gradient(180deg, #ffb020 0%, #c97810 100%);
+  transition: opacity 120ms ease;
+}
+
+.dypro-rev-bar:hover .dypro-rev-bar-track span {
+  background: #ffd166;
+}
+
+.dypro-rev-bar small {
+  height: 12px;
+  font: 500 9px/12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #8aa399;
+  white-space: nowrap;
+}
+
+.dypro-rev-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 500 11px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dypro-rev-table th,
+.dypro-rev-table td {
+  padding: 5px 4px;
+  border-bottom: 1px solid #1e3b43;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.dypro-rev-table th:first-child,
+.dypro-rev-table td:first-child {
+  text-align: left;
+}
+
+.dypro-rev-table th {
+  color: #8aa399;
+  font-weight: 600;
+}
+
+.dypro-rev-table td {
+  color: #e7f0ea;
+}
+
+.dypro-rev-table td:nth-child(2) {
+  color: #ffb020;
+}
+
+.dypro-rev-table tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dypro-tally.is-live {
+    animation: none;
+  }
+  .dypro-switch input::after {
+    transition: none;
+  }
+  .dypro-toast,
+  .dypro-toast.is-out,
+  .dypro-fly b {
+    animation: none;
+  }
+}
+
+@keyframes dypro-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes dypro-toast-out {
+  to { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes dypro-blink {
+  50% { opacity: 0.45; }
+}
+
+@keyframes dypro-fly {
+  from { transform: translateX(var(--from, 100%)); }
+  to { transform: translateX(-100%); }
+}
+
+@media (max-width: 720px) {
+  .dypro-chip {
+    top: auto;
+    left: 12px;
+    bottom: 12px;
+  }
+  .dypro-desk {
+    top: auto;
+    left: 12px;
+    right: auto;
+    bottom: 58px;
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: min(640px, calc(100vh - 70px));
+    max-height: min(640px, calc(100dvh - 70px));
+  }
+  .dypro-rail {
+    flex-basis: 64px;
+  }
+  .dypro-float,
+  .dypro-float iframe,
+  .dypro-float .dypro-stage {
+    width: calc(100vw - 24px);
+  }
+  .dypro-wall {
+    inset: 8px;
+  }
+  .dypro-wall-bar {
+    flex-wrap: wrap;
+  }
+  .dypro-inline {
+    flex-wrap: wrap;
+  }
+  .dypro-toasts {
+    top: 64px;
+    bottom: auto;
+    left: 12px;
+    width: calc(100vw - 24px);
+  }
+}

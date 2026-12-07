@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DouyuPro 面板预览</title>
+  <link rel="icon" type="image/svg+xml" href="../site/logo.svg">
+  <style>
+    html, body { margin: 0; min-height: 100%; background: #2c241c; color: #f3efe6; font-family: "PingFang SC", system-ui, sans-serif; }
+    .room { min-height: 100vh; display: grid; grid-template-rows: 56px 1fr; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; background: #1b1714; font: 600 14px/1 "PingFang SC", sans-serif; }
+    .sim-bar { display: flex; gap: 8px; }
+    .sim-bar button { border: 1px solid #55483a; background: #2c241c; color: #f3efe6; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+    .layout-Main { display: grid; grid-template-columns: 1fr 320px; gap: 16px; padding: 20px; }
+    .stage { position: relative; background: #0e0c0a; min-height: 440px; }
+    video { width: 100%; height: 440px; object-fit: cover; background: #201812; display: block; }
+    .dypro-mock-effect { position: absolute; top: 14px; left: 14px; padding: 6px 10px; background: rgba(255, 80, 120, 0.85); color: #fff; font-size: 12px; }
+    .dypro-mock-pk { position: absolute; bottom: 14px; left: 14px; right: 14px; padding: 6px 10px; background: rgba(255, 176, 32, 0.25); border: 1px solid #ffb020; font-size: 12px; text-align: center; }
+    .Chat { display: flex; flex-direction: column; background: #181411; border: 1px solid #3a3027; padding: 10px; }
+    #js-barrage-list { flex: 1 1 auto; margin: 0 0 10px; padding: 0; list-style: none; max-height: 360px; overflow: auto; }
+    #js-barrage-list li { margin: 6px 0; font-size: 14px; line-height: 1.4; }
+    .Barrage-nickName { color: #d7c4a1; margin-right: 4px; }
+    .Barrage-icon--roomAdmin { display: inline-block; margin-right: 4px; padding: 0 4px; background: #ffb020; color: #10242b; font-size: 11px; }
+    .ChatSend { display: flex; gap: 6px; }
+    .ChatSend-txt { flex: 1 1 auto; background: #241e19; color: #f3efe6; border: 1px solid #4a3f33; padding: 6px 8px; font-size: 13px; }
+    .ChatSend-button { border: 0; background: #ffb020; color: #10242b; padding: 6px 12px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="room">
+    <header id="js-header">
+      <span>预览直播间 · 房间 100</span>
+      <div class="sim-bar">
+        <button type="button" id="sim-one">+ 模拟一条弹幕</button>
+        <button type="button" id="sim-hype">模拟高能弹幕潮</button>
+      </div>
+    </header>
+    <div class="layout-Main">
+      <div class="stage layout-Player" id="js-player-video">
+        <video id="preview-video" muted playsinline loop></video>
+        <div class="dypro-mock-effect">模拟全屏礼物特效（开启“屏蔽礼物特效”后隐藏）</div>
+        <div class="dypro-mock-pk">模拟连麦 PK 血条（开启“隐藏连麦 PK”后隐藏）</div>
+      </div>
+      <aside class="Chat layout-Player-aside">
+        <ul id="js-barrage-list" class="Barrage-list">
+          <li class="Barrage-listItem"><span class="Barrage-icon--roomAdmin" title="房管">管</span><span class="Barrage-nickName">房管阿明</span> <span class="Barrage-content">欢迎来到预览直播间</span></li>
+          <li class="Barrage-listItem"><span class="Barrage-nickName">阿宁</span> <span class="Barrage-content">这画质可以</span></li>
+          <li class="Barrage-listItem"><span class="Barrage-nickName">老周</span> <span class="Barrage-content">这画质可以</span></li>
+          <li class="Barrage-listItem"><span class="Barrage-nickName">小满</span> <span class="Barrage-content">https://picsum.photos/120/80.jpg</span></li>
+        </ul>
+        <div class="ChatSend">
+          <input class="ChatSend-txt" type="text" maxlength="50" placeholder="输入预览弹幕，回车或点击发送">
+          <button type="button" class="ChatSend-button">发送</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <script>
+    window.DYPRO_PREVIEW = true;
+    (function () {
+      const list = document.getElementById("js-barrage-list");
+      const box = document.querySelector(".ChatSend-txt");
+      const btn = document.querySelector(".ChatSend-button");
+      let seq = 1;
+      function push(nick, text) {
+        const li = document.createElement("li");
+        li.className = "Barrage-listItem";
+        li.innerHTML = '<span class="Barrage-nickName">' + nick + '</span> <span class="Barrage-content"></span>';
+        li.querySelector(".Barrage-content").textContent = text;
+        list.appendChild(li);
+        list.scrollTop = list.scrollHeight;
+      }
+      function sendInput() {
+        const val = box.value.trim();
+        if (!val) return;
+        push("我", val);
+        box.value = "";
+      }
+      btn.addEventListener("click", sendInput);
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendInput();
+        }
+      });
+      document.getElementById("sim-one").addEventListener("click", () => {
+        push("水友" + seq++, "666 这波操作拉满 #" + seq);
+      });
+      document.getElementById("sim-hype").addEventListener("click", () => {
+        for (let i = 0; i < 16; i += 1) {
+          push("高能观众" + (i + 1), "卧槽牛逼！！！" + (seq++));
+        }
+      });
+    })();
+  </script>
+  <script src="../dist/douyupro.user.js"></script>
+</body>
+</html>

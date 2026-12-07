@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DouyuPro — 斗鱼网页直播间观看增强脚本</title>
+  <meta name="description" content="斗鱼网页直播间的油猴脚本。保留清爽去广告、画质与倍速、弹幕增强、多路监控墙、轻量互动、内置小游戏与手动一键签到。">
+  <meta name="theme-color" content="#08141a">
+  <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="rack-header">
+    <div class="shell rack-header__inner">
+      <a class="brand" href="#top" aria-label="DouyuPro 首页">
+        <img class="brand__logo" src="./logo.svg" width="30" height="30" alt="" aria-hidden="true">
+        <span class="brand__name">DouyuPro</span>
+        <span class="brand__ver">v1.1.0</span>
+      </a>
+      <nav class="rack-nav" aria-label="页面导航">
+        <a href="#install">安装步骤</a>
+        <a href="#modules">全部功能</a>
+        <a href="#boundaries">使用边界</a>
+        <a class="rack-nav__cta" href="./douyupro.user.js">安装脚本</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="shell hero__grid">
+        <div class="hero__copy">
+          <div class="spec-eyebrow">
+            <span class="tally tally--live" aria-hidden="true"></span>
+            <span>USERSCRIPT · v1.1.0 · MIT · @ZUOAJ</span>
+          </div>
+          <h1 class="hero__title">把斗鱼直播间，<br>看得清楚一点。</h1>
+          <p class="hero__lead">
+            在本地浏览器运行的斗鱼油猴脚本。基于 DouyuEx（MIT）精简改写，重做导播台式面板：去广告、画质与倍速、弹幕增强、多路监控墙、轻量互动、内置游戏与手动签到。
+          </p>
+
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="./douyupro.user.js" id="install-link">
+              <span class="btn__mark" aria-hidden="true"></span>
+              <span>一键安装脚本</span>
+              <span class="btn__meta">.user.js</span>
+            </a>
+            <div class="hero__sub-actions">
+              <a class="btn btn--ghost" href="./douyupro.user.js" download="douyupro.user.js">下载脚本文件</a>
+              <button class="btn btn--ghost" type="button" id="copy-url-btn" data-url="https://douyu.daosilin.com/douyupro.user.js">复制安装地址</button>
+            </div>
+          </div>
+
+          <p class="hero__hint">
+            已安装 Tampermonkey / ScriptCat / Violentmonkey 时，点击「一键安装脚本」会直接弹出安装页；还没装管理器请看下方三步。
+          </p>
+
+          <dl class="spec-strip">
+            <div class="spec-strip__item">
+              <dt>当前版本</dt>
+              <dd>v1.1.0</dd>
+            </div>
+            <div class="spec-strip__item">
+              <dt>脚本体积</dt>
+              <dd>1065 KB</dd>
+            </div>
+            <div class="spec-strip__item">
+              <dt>生效域名</dt>
+              <dd>*.douyu.com</dd>
+            </div>
+            <div class="spec-strip__item">
+              <dt>SHA-256</dt>
+              <dd>407181b5</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="studio-wrap" aria-label="DouyuPro 导播台交互体验">
+          <div class="studio-frame" id="studio-demo" data-ads="off" data-night="on" data-cinema="off" data-filter="none" data-wall="off" data-wall-layout="2x2" data-plus="on" data-repeat="on" data-enter="off">
+            <div class="studio-bar">
+              <div class="studio-bar__left">
+                <span class="studio-chip">
+                  <span class="tally" id="demo-tally" aria-hidden="true"></span>
+                  <svg class="studio-chip__mark" viewBox="10 14 46 35" width="20" height="15" fill="none" aria-hidden="true"><defs><linearGradient id="site-m-u" x1="23" y1="16" x2="54" y2="33" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffe785"/><stop offset="55%" stop-color="#ffb224"/><stop offset="100%" stop-color="#ff8a18"/></linearGradient><linearGradient id="site-m-l" x1="23" y1="32" x2="54" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff9914"/><stop offset="100%" stop-color="#df4d12"/></linearGradient><linearGradient id="site-m-t" x1="11" y1="18" x2="23" y2="46" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f7fcfa"/><stop offset="100%" stop-color="#84d2c4"/></linearGradient></defs><path d="M11.6 19.6C10.9 18.4 12.1 17 13.4 17.7C17.8 20.1 21.1 24.7 22.8 30.6C23.1 31.5 23.1 32.5 22.8 33.4C21.1 39.3 17.8 43.9 13.4 46.3C12.1 47 10.9 45.6 11.6 44.4L16.7 34.7C17.6 33 17.6 31 16.7 29.3L11.6 19.6Z" fill="url(#site-m-t)"/><path d="M24.2 31.8H54.4C54.2 32.9 53.7 33.9 52.8 34.6C46.5 39.9 38.8 44.3 30.8 46.8C29.4 47.2 28.2 45.8 28.8 44.4L30.4 41C26.7 39.2 24.5 35.9 24.2 31.8Z" fill="url(#site-m-l)"/><path d="M24.2 32.2C24.7 24.3 29.1 18.4 35.8 15.6C37.1 15 38.4 16.4 37.8 17.7L36.8 20C43.1 21.8 48.6 25.4 53.1 29.8C54.3 31 54.6 31.7 54.4 32.2H24.2Z" fill="url(#site-m-u)"/><circle cx="42.6" cy="29.1" r="2.5" fill="#07151b"/><circle cx="43.5" cy="28.3" r="0.9" fill="#fffef7"/></svg>
+                  <span>PRO</span>
+                </span>
+                <span class="studio-room">DOUYU · ROOM 100 · LIVE</span>
+              </div>
+              <div class="studio-bar__right">
+                <span class="studio-readout" id="demo-readout">去广告 ON · 原片 · 1.00×</span>
+                <button class="studio-reset" type="button" id="demo-reset">恢复默认</button>
+              </div>
+            </div>
+
+            <div class="studio-stage">
+              <div class="mock-room" id="mock-room">
+                <div class="mock-header">
+                  <span class="mock-header__dot"></span>
+                  <span class="mock-header__title">斗鱼直播间预览 · 1080P60</span>
+                  <span class="mock-header__ad" data-ad>横幅广告 · 活动推广</span>
+                </div>
+
+                <div class="mock-body">
+                  <div class="mock-player">
+                    <div class="mock-screen">
+                      <div class="mock-scene">
+                        <div class="mock-scene__horizon"></div>
+                        <div class="mock-scene__grid"></div>
+                        <div class="mock-scene__badge">
+                          <span class="mock-scene__live">LIVE</span>
+                          <span id="demo-quality-tag">原画</span>
+                          <span id="demo-rate-tag">1.00×</span>
+                        </div>
+                        <div class="mock-scene__caption">
+                          <strong>模拟直播画面</strong>
+                          <span>切换右侧开关，观察画面与弹幕变化</span>
+                        </div>
+                      </div>
+
+                      <div class="mock-ad-corner" data-ad>
+                        <span>角标弹窗广告</span>
+                        <small>× 遮挡画面</small>
+                      </div>
+                      <div class="mock-ad-banner" data-ad>
+                        <span>底部悬浮推荐横幅 · 点此领礼包</span>
+                      </div>
+
+                      <div class="mock-wall" id="mock-wall" aria-hidden="true">
+                        <div class="mock-wall__cell mock-wall__cell--a">
+                          <header><span>斗鱼 100</span><span>声</span></header>
+                          <div class="mock-wall__vid"><span>主画面 · 移入出声</span></div>
+                        </div>
+                        <div class="mock-wall__cell mock-wall__cell--b">
+                          <header><span>斗鱼 288016</span><span>静</span></header>
+                          <div class="mock-wall__vid"><span>2号流 · 直连画面</span></div>
+                        </div>
+                        <div class="mock-wall__cell mock-wall__cell--c">
+                          <header><span>斗鱼 71017</span><span>静</span></header>
+                          <div class="mock-wall__vid"><span>3号流 · 弹幕叠层</span></div>
+                        </div>
+                        <div class="mock-wall__cell mock-wall__cell--d">
+                          <header><span>斗鱼 9999</span><span>静</span></header>
+                          <div class="mock-wall__vid"><span>4号流 · 双击全屏</span></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <aside class="mock-chat" aria-label="模拟弹幕区">
+                    <div class="mock-chat__enter" data-enter-bar>✦ 欢迎 某某进入直播间</div>
+                    <ul class="mock-chat__list" id="mock-chat-list">
+                      <li>
+                        <span class="mock-user">阿宁</span>
+                        <span class="mock-msg">这画质清清楚楚</span>
+                        <button class="mock-plus" type="button" data-plus-send="这画质清清楚楚">+1</button>
+                      </li>
+                      <li data-dup-row>
+                        <span class="mock-user">老周</span>
+                        <span class="mock-msg">这画质清清楚楚</span>
+                        <button class="mock-plus" type="button" data-plus-send="这画质清清楚楚">+1</button>
+                      </li>
+                      <li>
+                        <span class="mock-user">小满</span>
+                        <span class="mock-msg">监控墙切 1+3 挺顺手</span>
+                        <button class="mock-plus" type="button" data-plus-send="监控墙切 1+3 挺顺手">+1</button>
+                      </li>
+                    </ul>
+                    <div class="mock-chat__ad" data-ad>侧边猜豆推广条</div>
+                  </aside>
+                </div>
+
+                <div class="mock-toasts" id="mock-toasts" aria-live="polite"></div>
+              </div>
+
+              <div class="desk-mini" role="region" aria-label="模拟 PRO 面板">
+                <div class="desk-mini__rail" role="tablist" aria-label="模拟面板分区">
+                  <button type="button" role="tab" data-demo-tab="clean" aria-selected="true">清爽</button>
+                  <button type="button" role="tab" data-demo-tab="play" aria-selected="false">画面</button>
+                  <button type="button" role="tab" data-demo-tab="windows" aria-selected="false">小窗</button>
+                  <button type="button" role="tab" data-demo-tab="tasks" aria-selected="false">签到</button>
+                </div>
+                <div class="desk-mini__main">
+                  <div class="desk-pane is-on" data-demo-pane="clean" role="tabpanel">
+                    <div class="desk-pane__head">
+                      <strong>清爽</strong>
+                      <span>点击开关即时作用于左侧</span>
+                    </div>
+                    <label class="desk-switch">
+                      <span>去掉广告位</span>
+                      <input type="checkbox" data-demo-toggle="ads" checked>
+                    </label>
+                    <label class="desk-switch">
+                      <span>夜间页面</span>
+                      <input type="checkbox" data-demo-toggle="night" checked>
+                    </label>
+                    <label class="desk-switch">
+                      <span>隐藏进场条</span>
+                      <input type="checkbox" data-demo-toggle="enter" checked>
+                    </label>
+                    <label class="desk-switch">
+                      <span>折叠重复弹幕</span>
+                      <input type="checkbox" data-demo-toggle="repeat" checked>
+                    </label>
+                    <label class="desk-switch">
+                      <span>弹幕后放 +1</span>
+                      <input type="checkbox" data-demo-toggle="plus" checked>
+                    </label>
+                  </div>
+
+                  <div class="desk-pane" data-demo-pane="play" role="tabpanel">
+                    <div class="desk-pane__head">
+                      <strong>画面</strong>
+                      <span>滤镜、倍速与影院视图</span>
+                    </div>
+                    <div class="desk-field">
+                      <span class="desk-field__label">滤镜</span>
+                      <div class="desk-seg" data-demo-filters>
+                        <button type="button" data-filter-val="none" aria-pressed="true">原片</button>
+                        <button type="button" data-filter-val="vivid" aria-pressed="false">鲜明</button>
+                        <button type="button" data-filter-val="sharp" aria-pressed="false">增强</button>
+                        <button type="button" data-filter-val="soft" aria-pressed="false">柔光</button>
+                      </div>
+                    </div>
+                    <div class="desk-field">
+                      <span class="desk-field__label">倍速 <em id="demo-rate-meter">1.00×</em></span>
+                      <input class="desk-range" type="range" min="0.5" max="2" step="0.25" value="1" id="demo-rate-input">
+                    </div>
+                    <label class="desk-switch">
+                      <span>影院，藏起周围模块</span>
+                      <input type="checkbox" data-demo-toggle="cinema">
+                    </label>
+                  </div>
+
+                  <div class="desk-pane" data-demo-pane="windows" role="tabpanel">
+                    <div class="desk-pane__head">
+                      <strong>小窗与监控墙</strong>
+                      <span>不打开多网页，直接多路同看</span>
+                    </div>
+                    <div class="desk-field">
+                      <span class="desk-field__label">分屏网格</span>
+                      <div class="desk-seg" data-demo-layouts>
+                        <button type="button" data-layout-val="1+1" aria-pressed="false">1+1</button>
+                        <button type="button" data-layout-val="1+3" aria-pressed="false">1+3</button>
+                        <button type="button" data-layout-val="2x2" aria-pressed="true">2×2</button>
+                      </div>
+                    </div>
+                    <button class="desk-go" type="button" id="demo-wall-btn" aria-pressed="false">打开监控墙预览</button>
+                    <p class="desk-note">实际脚本支持 1+1 / 1+3 / 1+7 / 2×2 / 3×3 / 4×4，移入格子出声、移出静音。</p>
+                  </div>
+
+                  <div class="desk-pane" data-demo-pane="tasks" role="tabpanel">
+                    <div class="desk-pane__head">
+                      <strong>手动签到</strong>
+                      <span>点下去才跑，不挂后台轮询</span>
+                    </div>
+                    <div class="desk-seg" data-demo-tasks>
+                      <button type="button" data-task-msg="【房间签到】6 个开播房间签到完成，2 个未开播已跳过" data-task-type="success">签到开播房间</button>
+                      <button type="button" data-task-msg="【鱼吧】12 个鱼吧签到完成" data-task-type="success">鱼吧签到</button>
+                      <button type="button" data-task-msg="【客户端】签到成功，获得 1个荧光棒" data-task-type="success">客户端签到</button>
+                      <button type="button" data-task-msg="【续牌】送出前会弹窗二次确认，不会误消耗" data-task-type="info">续牌确认说明</button>
+                    </div>
+                    <p class="desk-note">此处仅演示通知样式，不会向斗鱼发起任何请求。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="studio-foot">
+              <span>上方为交互演示，点开关和标签可直接体验；真实面板样式与之一致。</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="shell">
+        <div class="section-head">
+          <p class="section-eyebrow">INSTALL SEQUENCE</p>
+          <h2>三步装好，三十秒开用</h2>
+          <p class="section-lead">DouyuPro 是标准油猴脚本（.user.js），支持 Chrome、Edge、Firefox 及 Safari 桌面浏览器。</p>
+        </div>
+
+        <ol class="steps">
+          <li class="step">
+            <div class="step__num">01</div>
+            <div class="step__body">
+              <h3>安装脚本管理器</h3>
+              <p>浏览器里装好任意一款用户脚本扩展即可。若已安装，直接跳到第二步。</p>
+              <div class="manager-links">
+                <a href="https://www.tampermonkey.net/" target="_blank" rel="noreferrer">Tampermonkey ↗</a>
+                <a href="https://scriptcat.org/" target="_blank" rel="noreferrer">ScriptCat 脚本猫 ↗</a>
+                <a href="https://violentmonkey.github.io/" target="_blank" rel="noreferrer">Violentmonkey ↗</a>
+              </div>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step__num">02</div>
+            <div class="step__body">
+              <h3>点击安装 DouyuPro</h3>
+              <p>点击顶部「一键安装脚本」，管理器会识别 <code>douyupro.user.js</code> 并弹出确认页，点击「安装」完成。也可下载文件后直接拖进管理器。</p>
+              <div class="step__actions">
+                <a class="inline-link" href="./douyupro.user.js">立即打开安装页 →</a>
+                <a class="inline-link inline-link--muted" href="./douyupro.user.js" download="douyupro.user.js">离线保存 .user.js</a>
+              </div>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step__num">03</div>
+            <div class="step__body">
+              <h3>打开直播间，点 PRO 展开</h3>
+              <p>进入任意 <code>douyu.com</code> 直播间，点击页面左上角带指示灯的 <strong>PRO</strong> 按钮即可展开导播台面板，所有开关实时保存。</p>
+              <p class="step__tip">Chrome / Edge 138+ 若脚本未注入，请在扩展管理页开启「允许用户脚本」或「开发者模式」。</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--tinted" id="modules">
+      <div class="shell">
+        <div class="section-head">
+          <p class="section-eyebrow">SEVEN MODULES</p>
+          <h2>面板里的七个分区</h2>
+          <p class="section-lead">从 DouyuEx 里只保留看直播真正用得上的功能，每一项都在面板里明明白白给开关。</p>
+        </div>
+
+        <div class="module-grid">
+          <article class="module-card">
+            <header class="module-card__head">
+              <span class="module-card__tag">CLEAN</span>
+              <h3>清爽</h3>
+            </header>
+            <p class="module-card__desc">一键套用场景预设，清理直播间遮挡、全屏特效与弹幕噪音。</p>
+            <ul class="module-card__list">
+              <li>内置「纯净看播 / 挂机省电 / 房管主播」场景预设，支持撤销</li>
+              <li>屏蔽广告位、全屏礼物特效（SVGA/VAP）与连麦 PK 挂件</li>
+              <li>夜间页面、隐藏进场条、折叠 20 秒内的重复弹幕</li>
+              <li>下播关推荐跳转、切标签继续播（不干扰手动暂停）</li>
+              <li>恢复被房间关闭的弹幕层，清晰标注需刷新项</li>
+            </ul>
+          </article>
+
+          <article class="module-card">
+            <header class="module-card__head">
+              <span class="module-card__tag">VIDEO</span>
+              <h3>画面</h3>
+            </header>
+            <p class="module-card__desc">画质倍速、音量增益、一键纯净截图与助眠定时关闭。</p>
+            <ul class="module-card__list">
+              <li>进入自动选最高画质、可选自动网页全屏</li>
+              <li>0.5×–2.0× 倍速、局部缩放与 100%–300% 限幅音量增益</li>
+              <li>四档实时滤镜、一键无水印视频帧截图（复制/保存 PNG）</li>
+              <li>助眠定时（倒计时渐隐 / 下播自动停）与仅听声音省电模式</li>
+              <li>画面滚轮调音量、影院模式、老板键（Alt+B）与阻止 P2P</li>
+            </ul>
+          </article>
+
+          <article class="module-card">
+            <header class="module-card__head">
+              <span class="module-card__tag">DANMAKU</span>
+              <h3>弹幕</h3>
+            </header>
+            <p class="module-card__desc">筛选高亮、常用语库与 10 分钟高能雷达，不做自动刷屏。</p>
+            <ul class="module-card__list">
+              <li>实时字号调节、输入框 120 字、图片链接直显与 `+1`</li>
+              <li>关键词屏蔽（支持正则）、主播/房管/特别关注高亮与时间戳</li>
+              <li>近 10 分钟弹幕热度曲线，弹幕暴涨时在 PRO 提示「高能」</li>
+              <li>右键一键收藏或屏蔽，升级为可点发/复制/删改的常用语库</li>
+              <li>回车与按钮双向检查、60 秒去重投票与自定义小尾巴</li>
+            </ul>
+          </article>
+
+          <article class="module-card module-card--wide">
+            <header class="module-card__head">
+              <span class="module-card__tag">MULTIVIEW</span>
+              <h3>小窗与监控墙</h3>
+            </header>
+            <p class="module-card__desc">一边看主房间，一边盯多个直播间，直接点选开播关注主播，告别背房间号。</p>
+            <ul class="module-card__list module-card__list--two">
+              <li>当前直播一键浏览器原生画中画</li>
+              <li>内置多路监控墙：支持 1+1、1+3、1+7、2×2、3×3、4×4 分屏</li>
+              <li>空格子直接展示当前开播的关注主播，点击即可加入拉流</li>
+              <li>开墙自动静音主页面，支持移入出声或「锁声」固定单格声音</li>
+              <li>支持粘贴完整斗鱼网址、双击全屏、新标签打开与 Esc 关闭</li>
+              <li>支持可自由缩放的悬浮小窗与多开浏览器独立弹窗</li>
+            </ul>
+          </article>
+
+          <article class="module-card">
+            <header class="module-card__head">
+              <span class="module-card__tag">INTERACT</span>
+              <h3>互动</h3>
+            </header>
+            <p class="module-card__desc">自动列出背包道具免背 ID，所有动作默认关闭，可随时中止。</p>
+            <ul class="module-card__list">
+              <li>自动读取背包免费道具快捷点选，支持批量送礼与随时停止</li>
+              <li>按 <code>关键词=回复</code> 规则自动回复弹幕</li>
+              <li>有人送礼时按模板道谢（支持 <code>{name}</code> 昵称替换）</li>
+              <li>房管关键词命中次数禁言与房间最近弹幕持久化记录</li>
+            </ul>
+          </article>
+
+          <article class="module-card">
+            <header class="module-card__head">
+              <span class="module-card__tag">GAMES</span>
+              <h3>游戏</h3>
+            </header>
+            <p class="module-card__desc">把常用房间小游戏整合进同一页，不再满屏浮窗。</p>
+            <ul class="module-card__list">
+              <li>钓鱼：默认仅当前页生效（可选自动续钓），支持全天或大赛时段</li>
+              <li>宝宝骑士：操作面板直接嵌在游戏页内，一键启停</li>
+              <li>合成大西瓜：同页嵌入控制，统一视觉风格</li>
+            </ul>
+          </article>
+
+          <article class="module-card">
+            <header class="module-card__head">
+              <span class="module-card__tag">TASKS</span>
+              <h3>签到与续牌</h3>
+            </header>
+            <p class="module-card__desc">只在你点下去的时候执行一次，绝不挂后台轮询。</p>
+            <ul class="module-card__list">
+              <li>新增「今日一键全签」：四步进度条串联开播关注、鱼吧、客户端与等级奖励</li>
+              <li>自动查看背包荧光棒余额与 24 小时内临期免费道具提醒</li>
+              <li>粉丝牌批量送荧光棒续牌（确认前显示实时荧光棒与牌数）</li>
+              <li>内置配置 JSON 备份/恢复与一键恢复默认设置</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="boundaries">
+      <div class="shell">
+        <div class="section-head">
+          <p class="section-eyebrow">BOUNDARIES &amp; PRIVACY</p>
+          <h2>明确边界，先说在前面</h2>
+          <p class="section-lead">第三方油猴脚本，与斗鱼官方没有关系。代码全部在你的浏览器里本地执行。</p>
+        </div>
+
+        <div class="ledger">
+          <div class="ledger__col">
+            <h3 class="ledger__title">
+              <span class="ledger__badge ledger__badge--no">不做</span>
+              这些功能刻意没有加入
+            </h3>
+            <ul class="ledger__list">
+              <li><strong>不做弹幕刷屏</strong> — 不提供循环轰炸或高频自动发弹幕。</li>
+              <li><strong>不做抢红包 / 寻宝</strong> — 不介入自动抢夺类活动逻辑。</li>
+              <li><strong>不做直播与录像下载</strong> — 专注实时观看体验。</li>
+              <li><strong>不做后台静默轮询</strong> — 签到与续牌只在手动点击时触发。</li>
+            </ul>
+          </div>
+
+          <div class="ledger__col">
+            <h3 class="ledger__title">
+              <span class="ledger__badge ledger__badge--warn">须知</span>
+              账号、权限与兼容性说明
+            </h3>
+            <ul class="ledger__list">
+              <li><strong>本地直连官方接口</strong> — 仅声明访问 <code>douyu.com</code>、<code>douyucdn.cn</code> 与 <code>yuba.douyu.com</code>，不向第三方服务器上报任何账号数据。</li>
+              <li><strong>敏感操作二次确认</strong> — 送礼、续牌、签到、钓鱼和禁言均作用于当前登录账号；送礼与续牌点击后仍需确认，单次送礼上限 200。</li>
+              <li><strong>页面改版可能影响局部按钮</strong> — 依赖斗鱼网页按钮的自动全屏、自动切画质等功能，在官方大改版后可能需要随版本更新。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rack-footer">
+    <div class="shell rack-footer__inner">
+      <div class="rack-footer__brand">
+        <img class="rack-footer__logo" src="./logo.svg" width="36" height="36" alt="" aria-hidden="true">
+        <div>
+          <strong>DouyuPro v1.1.0</strong>
+          <p>作者 @ZUOAJ · 基于 <a href="https://github.com/qianjiachun/douyuEx" target="_blank" rel="noreferrer">DouyuEx</a>（MIT）精简改写</p>
+        </div>
+      </div>
+      <div class="rack-footer__links">
+        <a href="./douyupro.user.js">安装脚本</a>
+        <a href="./douyupro.user.js" download="douyupro.user.js">下载 .user.js</a>
+        <a href="#install">安装说明</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

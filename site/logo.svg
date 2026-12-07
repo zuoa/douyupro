@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="dypro-s-bg" x1="6" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#173b46"/>
+      <stop offset="55%" stop-color="#0b1f27"/>
+      <stop offset="100%" stop-color="#061015"/>
+    </linearGradient>
+    <radialGradient id="dypro-s-glow" cx="36" cy="32" r="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffb020" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#ffb020" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dypro-s-upper" x1="23" y1="16" x2="54" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffe785"/>
+      <stop offset="55%" stop-color="#ffb224"/>
+      <stop offset="100%" stop-color="#ff8a18"/>
+    </linearGradient>
+    <linearGradient id="dypro-s-lower" x1="23" y1="32" x2="54" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff9914"/>
+      <stop offset="100%" stop-color="#df4d12"/>
+    </linearGradient>
+    <linearGradient id="dypro-s-tail" x1="11" y1="18" x2="23" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f7fcfa"/>
+      <stop offset="100%" stop-color="#84d2c4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle studio housing -->
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#dypro-s-bg)"/>
+  <rect x="1" y="1" width="62" height="62" rx="15" stroke="#2f616b" stroke-width="1.5"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="13.5" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+
+  <!-- Warm ambient backlight -->
+  <circle cx="36" cy="32" r="24" fill="url(#dypro-s-glow)"/>
+
+  <!-- Broadcast live tally LED -->
+  <circle cx="51" cy="13" r="4.4" fill="#ff5436" opacity="0.24"/>
+  <circle cx="51" cy="13" r="2.1" fill="#ff5c3a"/>
+
+  <!-- Swept swallowtail crescent -->
+  <path d="M11.6 19.6C10.9 18.4 12.1 17 13.4 17.7C17.8 20.1 21.1 24.7 22.8 30.6C23.1 31.5 23.1 32.5 22.8 33.4C21.1 39.3 17.8 43.9 13.4 46.3C12.1 47 10.9 45.6 11.6 44.4L16.7 34.7C17.6 33 17.6 31 16.7 29.3L11.6 19.6Z" fill="url(#dypro-s-tail)"/>
+
+  <!-- Sculpted lower play-fish wing -->
+  <path d="M24.2 31.8H54.4C54.2 32.9 53.7 33.9 52.8 34.6C46.5 39.9 38.8 44.3 30.8 46.8C29.4 47.2 28.2 45.8 28.8 44.4L30.4 41C26.7 39.2 24.5 35.9 24.2 31.8Z" fill="url(#dypro-s-lower)"/>
+
+  <!-- Sculpted upper play-fish wing & dorsal crest -->
+  <path d="M24.2 32.2C24.7 24.3 29.1 18.4 35.8 15.6C37.1 15 38.4 16.4 37.8 17.7L36.8 20C43.1 21.8 48.6 25.4 53.1 29.8C54.3 31 54.6 31.7 54.4 32.2H24.2Z" fill="url(#dypro-s-upper)"/>
+
+  <!-- Eye with specular glint -->
+  <circle cx="42.6" cy="29.1" r="2.5" fill="#07151b"/>
+  <circle cx="43.5" cy="28.3" r="0.9" fill="#fffef7"/>
+</svg>
