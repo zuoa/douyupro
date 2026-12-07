@@ -39,6 +39,7 @@
   let lastHostSignalKey = '';
   let lastHostSignalAt = 0;
   let lastHostHeartbeatAt = 0;
+  let readRenderPause = null;
 
   function reportHost(type, reason, extra) {
     if (unmounted || !DYPLUS_HOST || typeof DYPLUS_HOST.report !== 'function') return;
@@ -573,6 +574,7 @@
     dangerStatus: '原始死亡判定线',
     melonGoal: null,    // 每局达到目标后锁定恢复；下一局或调整目标时重新评估
     roundPhase: '',
+    renderPause: '',
     roundActions: new WeakMap(),
     chat: { queued: false, since: 0, status: '' },
     dailyTask: null,
@@ -1674,7 +1676,9 @@
     if (unmounted) return;
     const snap = snapshot();
     if (isGameHost()) {
-      if (snap.melonGoalReached) {
+      if (state.renderPause) {
+        reportHost('idle', 'render-paused', { phase: snap.phase, active: false });
+      } else if (snap.melonGoalReached) {
         reportHost('goal-reached', 'melon-goal-reached', { phase: snap.phase, active: false });
       } else if (snap.phase === '等待免费次数' && !state.dailyTask) {
         reportHost('stamina-exhausted', 'no-free-rounds', { phase: snap.phase, active: false });
@@ -1699,6 +1703,17 @@
 
   function tick() {
     if (unmounted) return;
+    state.renderPause = readRenderPause ? readRenderPause() : '';
+    if (state.renderPause) {
+      state.phase = state.renderPause;
+      state.settle = null;
+      state.mergeReportWait = null;
+      state.decision = null;
+      state.solveKey = '';
+      if (state.overlay) state.overlay.host.style.display = 'none';
+      pushStatus();
+      return;
+    }
     tryStartupMessage();
     try {
       ensureCC();
@@ -1887,10 +1902,12 @@
       state.cfg = sanitizeCfg(Object.assign({}, DEFAULTS, data.cfg));
       syncStartupMessage(wasAuto);
       saveCfg(state.cfg);
-      const game = resolveGame();
-      syncDangerAssist(game);
-      syncMergeAssist(game);
-      syncRogueMode(game);
+      if (!(readRenderPause && readRenderPause())) {
+        const game = resolveGame();
+        syncDangerAssist(game);
+        syncMergeAssist(game);
+        syncRogueMode(game);
+      }
       pushStatus();
       return;
     }
@@ -2671,6 +2688,7 @@
 
   function bootWorker() {
     if (unmounted) return;
+    readRenderPause = DYPLUS_HOST && DYPLUS_HOST.renderGuard ? DYPLUS_HOST.renderGuard(window) : null;
     workerInterval = setInterval(tick, TICK_MS);
     // 直接打开活动页（顶层窗口）时没有直播间可挂面板，就地显示。
     // 由直播间托管时游戏页只跑引擎，面板留在直播间。

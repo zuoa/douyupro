@@ -127,6 +127,53 @@ function dyproGamePage() {
   return typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
 }
 
+const dyproGameRenderGuards = new WeakMap();
+
+function dyproGameRenderGuard(gameWindow) {
+  const doc = gameWindow.document;
+  const cached = dyproGameRenderGuards.get(doc);
+  if (cached) return cached;
+
+  // 用浏览器的原生可见性，避免直播间的「切标签继续播放」影响游戏判断。
+  const getVisibility = Object.getOwnPropertyDescriptor(gameWindow.Document.prototype, "visibilityState").get;
+  const hidden = () => getVisibility.call(doc) !== "visible";
+  const lostCanvases = new Set();
+  let waitingForFrames = true;
+  let frameId = 0;
+
+  function waitForFrames() {
+    waitingForFrames = true;
+    gameWindow.cancelAnimationFrame(frameId);
+    if (hidden()) return;
+    frameId = gameWindow.requestAnimationFrame(() => {
+      frameId = gameWindow.requestAnimationFrame(() => {
+        waitingForFrames = false;
+      });
+    });
+  }
+
+  gameWindow.addEventListener("visibilitychange", waitForFrames, true);
+  // WebGL 事件不冒泡。引擎负责恢复自己的 GPU 资源。
+  doc.addEventListener("webglcontextlost", (event) => lostCanvases.add(event.target), true);
+  doc.addEventListener("webglcontextrestored", (event) => {
+    lostCanvases.delete(event.target);
+    waitForFrames();
+  }, true);
+  waitForFrames();
+
+  function readPauseReason() {
+    if (hidden()) return "后台暂停，切回后继续";
+    for (const canvas of lostCanvases) {
+      if (canvas.isConnected) return "WebGL 中断，等待恢复";
+      lostCanvases.delete(canvas);
+    }
+    return waitingForFrames ? "等待游戏画面恢复" : "";
+  }
+
+  dyproGameRenderGuards.set(doc, readPauseReason);
+  return readPauseReason;
+}
+
 function dyproGameName(id) {
   return id === "baby-knight" ? "宝宝骑士" : "合成大西瓜";
 }
@@ -201,11 +248,13 @@ function dyproRunGame(id, mode) {
   const code = typeof DYPRO_GAMES === "object" ? DYPRO_GAMES[id] : "";
   if (!code) return;
   const panel = mode === "panel";
+  if (!panel) dyproGameRenderGuard(page);
   const host = {
     version: 1,
     managed: true,
     headless: !panel,
     pluginId: id,
+    renderGuard: dyproGameRenderGuard,
     slot() {
       return panel ? dyproGameSlot(id) : null;
     },

@@ -41,6 +41,7 @@
   let lastHostSignalKey = '';
   let lastHostSignalAt = 0;
   let lastHostHeartbeatAt = 0;
+  let readRenderPause = null;
 
   function trackListener(target, type, handler, opts) {
     if (!target || typeof target.addEventListener !== 'function') return;
@@ -87,6 +88,8 @@
       reportHost('scheduled-rest', 'scheduled-rest', { phase: ph, active: false });
     } else if (ph === 'stopped' || (state.cfg && state.cfg.autoIdle === false)) {
       reportHost('stopped', 'paused', { phase: ph, active: false });
+    } else if (state.renderPause) {
+      reportHost('idle', 'render-paused', { phase: state.renderPause, active: false });
     } else if (!state.iframeFound) {
       reportHost('idle', 'game-absent', { phase: ph, active: false });
     } else {
@@ -1071,7 +1074,7 @@
   /** start / stop 的全局运行态；子功能开关只在运行态中生效。 */
   function automationRunning() {
     const cfg = state.cfg || defaultCfg();
-    return cfg.autoIdle !== false;
+    return cfg.autoIdle !== false && !(readRenderPause && readRenderPause());
   }
 
   /* ================= 运行时状态（window._pxState 可查） ================= */
@@ -1082,6 +1085,7 @@
     gameWindowVia: null,
     active: false,                 // 本实例是否已接管
     phase: 'init',                 // init | starting | battle | ending | boxes | heroes | home | resting | scheduled-rest | stopped
+    renderPause: '',
     _noBattleTicks: 0,             // 连续非战斗拍数（战斗退出需 ≥2 拍确认，防瞬时熄灭误计局）
     rounds: 0,                     // 累计开局轮数（重开计数）
     iframeFound: false,
@@ -8256,7 +8260,8 @@
        * 这里把两边都列出来，优先取 active 的，其次回退到任意一个。 */
       const ifr = document.querySelector('iframe[src*="vibe-lab-act202608-game"]');
       const cands = [];
-      if (ifr && ifr.contentWindow && ifr.contentWindow._pxState) cands.push(ifr.contentWindow._pxState);
+      const frameState = safe(() => ifr && ifr.contentWindow && ifr.contentWindow._pxState, null);
+      if (frameState) cands.push(frameState);
       if (window._pxState) cands.push(window._pxState);
       const live = cands.find(s => s && s.active) || cands[0] || null;
       // 上限值同样以「活跃实例」的配置为准，避免顶层与 frame 配置短暂不一致时显示错误
@@ -8381,7 +8386,7 @@
           ? (live.staminaRemaining + (Number.isSafeInteger(live.staminaMax) ? '/' + live.staminaMax : ''))
           : '';
         simpleSt.innerHTML =
-          (cfg.autoIdle !== false ? '<b>运行中</b>' : '已暂停') +
+          (cfg.autoIdle !== false ? '<b>' + escHtml((live && live.renderPause) || '运行中') + '</b>' : '已暂停') +
           '　第 <b>' + done + '</b> 局' +
           (limit > 0 ? ' / ' + limit : '') +
           (staminaTxt ? '　体力 <b' + (live.staminaRemaining <= 0 ? ' style="color:#ff6b6b"' : '') + '>' + escHtml(staminaTxt) + '</b>' : '') +
@@ -8537,6 +8542,8 @@
       const w = getGameWindow();
       if (!w) {
         state.iframeFound = false;
+        readRenderPause = null;
+        state.renderPause = '';
         reportHostFromState();
         scheduleMainLoop(nextLoopDelay('battle'));
         return;
@@ -8545,6 +8552,8 @@
       state.iframeFound = true;
       state.isGameFrame = (w === window);
       state.gameWindowVia = (w === window) ? 'self' : 'iframe';
+      readRenderPause = DYPLUS_HOST && DYPLUS_HOST.renderGuard ? DYPLUS_HOST.renderGuard(w) : null;
+      state.renderPause = readRenderPause ? readRenderPause() : '';
       installUploadProbe(w);
       if (w !== window) installUploadProbe(window);
 
