@@ -6100,10 +6100,12 @@
     }, delay);
   }
 
-  /* ================= 永久成就一键领取 =================
+  /* ================= 成就一键领取（永久 / 周） =================
    * 成就墙「永久成就」：GET userList 里 detail.claim>0 才是可领档。
-   * POST userFetchAward：rid、uid、hs（英雄 1 / 技能 2）、id、step，并附 cookie ctn。
-   * full===1 表示这个房间的 3 个永久名额已经用完。
+   * 「周成就」是同一套 collect 接口：列表换成 userListWeek、领取换成 userFetchAwardWeek，
+   * bizType 是 311（英雄）/ 312（技能），3 个房间的名额每周日 24 点重置。
+   * POST userFetchAward(Week)：rid、uid、hs（英雄 1 / 技能 2）、id、step，并附 cookie ctn。
+   * full===1 表示这个房间的 3 个名额已经用完。
    * 连击器实测：一模一样的请求一发失败、一发成功，服务端是概率放行；逐发等返回
    * 的重试频率太低，所以按连击器方式连发——每秒 RPS 发，不等上一发返回，任意一
    * 发命中即停。1001 / 311001 / 311003 / 1000511 与官方按钮一致是终态，转去刷新列表。
@@ -6124,7 +6126,18 @@
     NET_TRIES: 6,
     PASSES: 12,
   };
-  let permAwardCtl = null;
+  const WEEK_AWARD = Object.assign({}, PERM_AWARD, {
+    LIST: '/japi/revenuenc/web/acthero/collect/userListWeek',
+    CLAIM: '/japi/revenuenc/web/acthero/collect/userFetchAwardWeek',
+    HERO: 311,
+    SKILL: 312,
+  });
+  /* 两种成就共用同一套连发逻辑，只是接口与 bizType 不同；各自独立启停。 */
+  const AWARD_KINDS = {
+    perm: { key: 'perm', name: '永久', spec: PERM_AWARD },
+    week: { key: 'week', name: '周', spec: WEEK_AWARD },
+  };
+  const awardCtl = { perm: null, week: null };
 
   function actBusinessError(body) {
     if (!body || typeof body !== 'object') return -1;
@@ -6135,7 +6148,7 @@
     return 0;
   }
 
-  function permanentClaimTargets(payload) {
+  function awardClaimTargets(payload, spec) {
     const data = payload || {};
     if (Number(data.full) === 1) return [];
     const list = Array.isArray(data.list) ? data.list : [];
@@ -6143,7 +6156,7 @@
     for (let i = 0; i < list.length; i++) {
       const item = list[i] || {};
       const biz = Number(item.bizType);
-      const hs = biz === PERM_AWARD.HERO ? 1 : (biz === PERM_AWARD.SKILL ? 2 : 0);
+      const hs = biz === spec.HERO ? 1 : (biz === spec.SKILL ? 2 : 0);
       if (!hs || item.id == null || item.id === '') continue;
       const details = Array.isArray(item.detail) ? item.detail : [];
       const name = String(item.name || item.achieveName || '').trim();
@@ -6163,17 +6176,18 @@
     return out;
   }
 
-  function permShotKind(errorCode) {
+  function awardShotKind(errorCode, spec) {
     if (errorCode === 0) return 'ok';
     if (errorCode === -1) return 'net';
-    return PERM_AWARD.TERMINAL[errorCode] ? 'terminal' : 'retry';
+    return spec.TERMINAL[errorCode] ? 'terminal' : 'retry';
   }
 
   /* 对单个成就连发：不等上一发返回，每 RPS 分之一秒打一发；任意一发 error===0
    * 即命中停火。终态错误累计 TERM_HITS 发、单轮打满 SHOT_BUDGET 发、用户点停或
    * 连续 NET_STREAK 发纯网络失败时停火；停火后等在途请求返回（最多 DRAIN_WAIT），
    * 因为晚到的某一发仍可能命中。返回 ok / gone / giveup / net / stopped。 */
-  function permRapidFire(target, ctl, env) {
+  function awardRapidFire(target, ctl, env, kind) {
+    const spec = kind.spec;
     return new Promise(resolve => {
       let shots = 0;
       let inflight = 0;
@@ -6186,7 +6200,7 @@
       let done = false;
       let fireTimer = 0;
       let drainTimer = 0;
-      const gap = Math.max(4, Math.round(1000 / PERM_AWARD.RPS));
+      const gap = Math.max(4, Math.round(1000 / spec.RPS));
 
       const settle = () => {
         if (done) return;
@@ -6196,29 +6210,29 @@
         const outcome = okCount ? 'ok'
           : netDead ? 'net'
           : ctl.stop ? 'stopped'
-          : term >= PERM_AWARD.TERM_HITS ? 'gone'
+          : term >= spec.TERM_HITS ? 'gone'
           : 'giveup';
         resolve({ outcome: outcome, message: lastMsg, awards: awards });
       };
 
       const halted = () => okCount > 0 || netDead
-        || term >= PERM_AWARD.TERM_HITS || shots >= PERM_AWARD.SHOT_BUDGET;
+        || term >= spec.TERM_HITS || shots >= spec.SHOT_BUDGET;
 
       const onRespond = (res) => {
         if (done) return;
         inflight--;
-        const kind = permShotKind(res.error);
-        if (kind === 'net') {
+        const kindOfShot = awardShotKind(res.error, spec);
+        if (kindOfShot === 'net') {
           streakNets++;
-          if (streakNets >= PERM_AWARD.NET_STREAK) netDead = true;
+          if (streakNets >= spec.NET_STREAK) netDead = true;
         } else {
           streakNets = 0;
-          if (kind === 'ok') {
+          if (kindOfShot === 'ok') {
             okCount++;
             awards = permAwardText(res.data) || '';
           } else {
             lastMsg = res.message || ('错误 ' + res.error);
-            if (kind === 'terminal') term++;
+            if (kindOfShot === 'terminal') term++;
           }
         }
         if (okCount || netDead || ctl.stop) return settle();
@@ -6230,17 +6244,17 @@
         if (ctl.stop) return settle();
         if (halted()) {
           if (inflight === 0) return settle();
-          if (!drainTimer) drainTimer = setTimeout(settle, PERM_AWARD.DRAIN_WAIT);
+          if (!drainTimer) drainTimer = setTimeout(settle, spec.DRAIN_WAIT);
           fireTimer = setTimeout(tick, gap);
           return;
         }
-        if (inflight < PERM_AWARD.MAX_INFLIGHT) {
+        if (inflight < spec.MAX_INFLIGHT) {
           shots++;
           ctl.posts = (ctl.posts || 0) + 1;
           ctl.status = '正在领 ' + target.label + '（第 ' + ctl.posts + ' 发）';
-          updatePermAwardUi();
+          updateAwardUi();
           inflight++;
-          actHeroFetch(PERM_AWARD.CLAIM, {
+          actHeroFetch(spec.CLAIM, {
             method: 'POST',
             data: { rid: env.rid, uid: env.uid, hs: target.hs, id: target.id, step: target.step },
           }).then(onRespond, () => onRespond({ error: -1 }));
@@ -6328,36 +6342,40 @@
     }
   }
 
-  function updatePermAwardUi() {
-    const ctl = permAwardCtl;
-    const running = !!(ctl && ctl.running);
-    const text = (ctl && ctl.stop) ? '正在停止…' : (running ? ('领取中 ' + (ctl.posts || 0)) : '领取永久奖励');
-    const buttons = document.querySelectorAll('#px-perm-award, #px-s-perm-award');
-    for (let i = 0; i < buttons.length; i++) buttons[i].textContent = text;
-    const status = document.getElementById('px-perm-award-st');
-    if (status) status.textContent = (ctl && ctl.status) || '只领当前房间已经可以领的永久成就';
+  function updateAwardUi() {
+    for (const key of Object.keys(AWARD_KINDS)) {
+      const kind = AWARD_KINDS[key];
+      const ctl = awardCtl[key];
+      const running = !!(ctl && ctl.running);
+      const text = (ctl && ctl.stop) ? '正在停止…' : (running ? ('领取中 ' + (ctl.posts || 0)) : ('领取' + kind.name + '奖励'));
+      const buttons = document.querySelectorAll('#px-' + key + '-award, #px-s-' + key + '-award');
+      for (let i = 0; i < buttons.length; i++) buttons[i].textContent = text;
+      const status = document.getElementById('px-' + key + '-award-st');
+      if (status) status.textContent = (ctl && ctl.status) || ('只领当前房间已经可以领的' + kind.name + '成就');
+    }
   }
 
-  function permAwardResultText(got, skipped, full, stopped) {
+  function awardResultText(got, skipped, full, stopped, kind) {
     const gotText = got.length ? ('领到 ' + got.join('、')) : '';
     const skipText = skipped.length ? ('未领到 ' + skipped.join('；')) : '';
     let text = '';
     if (stopped) text = gotText ? ('已停止。' + gotText) : '已停止';
     else if (gotText) text = gotText;
     else if (skipText) text = skipText;
-    else if (full) text = '这个房间的永久成就名额已经用完';
-    else text = '当前没有可领的永久奖励';
+    else if (full) text = '这个房间的' + kind.name + '成就名额已经用完';
+    else text = '当前没有可领的' + kind.name + '奖励';
     if (!stopped && gotText && skipText) text = gotText + '。' + skipText;
     if (stopped && skipText) text += '。' + skipText;
     return text.length > 180 ? text.slice(0, 176) + '…' : text;
   }
 
-  async function runPermAwardClaim(ctl) {
+  async function runAwardClaim(ctl, kind) {
+    const spec = kind.spec;
     const uid = cookieVal('acf_uid');
-    if (!uid) throw new Error('未登录，无法领取永久奖励');
+    if (!uid) throw new Error('未登录，无法领取' + kind.name + '奖励');
     const rid = currentActivityRid();
     if (!rid) throw new Error('没读到当前房间，先打开魔法骑士再领');
-    if (!cookieVal('acf_ccn')) await actHeroFetch(PERM_AWARD.CSRF);
+    if (!cookieVal('acf_ccn')) await actHeroFetch(spec.CSRF);
     const succeeded = Object.create(null);
     const givenUp = Object.create(null);
     const termHits = Object.create(null);
@@ -6366,12 +6384,12 @@
     let netFails = 0;
     let pass = 0;
 
-    while (pass < PERM_AWARD.PASSES && !ctl.stop) {
-      const listed = await actHeroFetch(PERM_AWARD.LIST, { data: { uid: uid, rid: rid } });
+    while (pass < spec.PASSES && !ctl.stop) {
+      const listed = await actHeroFetch(spec.LIST, { data: { uid: uid, rid: rid } });
       if (ctl.stop) break;
       if (listed.error === -1) {
         netFails++;
-        if (netFails >= PERM_AWARD.NET_TRIES) throw new Error(listed.message || '成就列表请求失败');
+        if (netFails >= spec.NET_TRIES) throw new Error(listed.message || '成就列表请求失败');
         continue;
       }
       if (listed.error) throw new Error(listed.message || ('成就列表错误 ' + listed.error));
@@ -6379,18 +6397,18 @@
       pass++;
       const payload = listed.data || {};
       full = Number(payload.full) === 1;
-      const targets = permanentClaimTargets(payload).filter(item => !succeeded[item.key] && !givenUp[item.key]);
+      const targets = awardClaimTargets(payload, spec).filter(item => !succeeded[item.key] && !givenUp[item.key]);
       if (!targets.length) break;
 
       let refresh = false;
       for (let i = 0; i < targets.length && !ctl.stop && !refresh; i++) {
         const target = targets[i];
-        const shot = await permRapidFire(target, ctl, { rid: rid, uid: uid });
+        const shot = await awardRapidFire(target, ctl, { rid: rid, uid: uid }, kind);
         if (shot.outcome === 'ok') {
           succeeded[target.key] = 1;
           got.push(shot.awards || target.label);
           netFails = 0;
-          LOG('[永久奖励] ' + (shot.awards || target.label));
+          LOG('[' + kind.name + '奖励] ' + (shot.awards || target.label));
           pxToast('领到 ' + (shot.awards || target.label), 'ok');
         } else if (shot.outcome === 'net') {
           throw new Error(shot.message || '网络不稳定');
@@ -6399,43 +6417,46 @@
           if (termHits[target.key] >= 2) givenUp[target.key] = target.label + '：' + (shot.message || '不可领取');
           else refresh = true;
         } else if (shot.outcome === 'giveup') {
-          givenUp[target.key] = target.label + '：' + (shot.message || ('连发 ' + PERM_AWARD.SHOT_BUDGET + ' 发未领到'));
+          givenUp[target.key] = target.label + '：' + (shot.message || ('连发 ' + spec.SHOT_BUDGET + ' 发未领到'));
         }
       }
     }
 
     const skipped = Object.keys(givenUp).map(key => givenUp[key]);
-    const text = permAwardResultText(got, skipped, full, !!ctl.stop);
+    const text = awardResultText(got, skipped, full, !!ctl.stop, kind);
     return { text: text, ok: got.length > 0 && !skipped.length && !ctl.stop };
   }
 
-  function startPermAwardClaim() {
+  function startAwardClaim(kindKey) {
+    const kind = AWARD_KINDS[kindKey];
+    if (!kind) return false;
     if (!isTopWindow() || isYubaHost()) return false;
-    if (permAwardCtl && permAwardCtl.running) {
-      if (!permAwardCtl.stop) {
-        permAwardCtl.stop = true;
-        permAwardCtl.status = '正在停止…';
-        updatePermAwardUi();
+    const current = awardCtl[kindKey];
+    if (current && current.running) {
+      if (!current.stop) {
+        current.stop = true;
+        current.status = '正在停止…';
+        updateAwardUi();
       }
       return false;
     }
-    const ctl = { running: true, stop: false, posts: 0, status: '正在读取永久成就…' };
-    permAwardCtl = ctl;
-    updatePermAwardUi();
-    LOG('[永久奖励] 开始领取');
-    runPermAwardClaim(ctl).then(result => {
+    const ctl = { running: true, stop: false, posts: 0, status: '正在读取' + kind.name + '成就…' };
+    awardCtl[kindKey] = ctl;
+    updateAwardUi();
+    LOG('[' + kind.name + '奖励] 开始领取');
+    runAwardClaim(ctl, kind).then(result => {
       ctl.status = result.text;
       pxToast(result.text, result.ok ? 'ok' : 'warn', 5200);
-      LOG('[永久奖励] ' + result.text);
+      LOG('[' + kind.name + '奖励] ' + result.text);
     }).catch(err => {
       const message = (err && err.message) || '领取失败';
       ctl.status = message;
       pxToast(message, 'err');
-      LOG('[永久奖励] ' + message);
+      LOG('[' + kind.name + '奖励] ' + message);
     }).then(() => {
       ctl.running = false;
       ctl.stop = false;
-      updatePermAwardUi();
+      updateAwardUi();
     });
     return true;
   }
@@ -7003,9 +7024,9 @@
         color:#b7d4b4;border-radius:6px;padding:6px 0;cursor:pointer;font:12px inherit}
       #px-s-yuba-now:hover{border-color:#7cb87a;color:#d8f0d6}
       #px-s-yuba-now:disabled{opacity:.6;cursor:wait}
-      #px-s-perm-award{display:block;width:100%;margin-top:10px;border:1px solid #6a5a32;background:#2a2418;
+      #px-s-perm-award,#px-s-week-award{display:block;width:100%;margin-top:10px;border:1px solid #6a5a32;background:#2a2418;
         color:#e8c36a;border-radius:6px;padding:6px 0;cursor:pointer;font:12px inherit}
-      #px-s-perm-award:hover{border-color:#e8c36a;color:#ffe3a3}
+      #px-s-perm-award:hover,#px-s-week-award:hover{border-color:#e8c36a;color:#ffe3a3}
       #px-mask{display:none}
       #px-dock{display:none;position:fixed;z-index:2147483647;width:min(400px,calc(100vw - 16px));max-height:78vh;
         flex-direction:column;padding:10px 12px 12px;box-sizing:border-box;
@@ -7112,13 +7133,16 @@
       #px-dock .px-health.updated{border-left:2px solid #e8c36a}
       #px-dock .px-health.warn{border-left:2px solid #ff6b6b}
       #px-dock #px-yuba-now,
-      #px-dock #px-perm-award{border:1px solid #444;background:#252830;color:#ddd;border-radius:6px;
+      #px-dock #px-perm-award,
+      #px-dock #px-week-award{border:1px solid #444;background:#252830;color:#ddd;border-radius:6px;
         padding:4px 10px;cursor:pointer;font:12px inherit;flex:none}
       #px-dock #px-yuba-now:hover,
-      #px-dock #px-perm-award:hover{border-color:#e8c36a;color:#e8c36a}
+      #px-dock #px-perm-award:hover,
+      #px-dock #px-week-award:hover{border-color:#e8c36a;color:#e8c36a}
       #px-dock #px-yuba-now:disabled{opacity:.6;cursor:wait}
       #px-dock #px-yuba-st,
-      #px-dock #px-perm-award-st{color:#9aa;font-size:11px;line-height:1.5;flex:1;min-width:0}
+      #px-dock #px-perm-award-st,
+      #px-dock #px-week-award-st{color:#9aa;font-size:11px;line-height:1.5;flex:1;min-width:0}
     `;
     const style = document.createElement('style');
     style.id = 'px-dock-css';
@@ -7188,6 +7212,7 @@
       <div class="px-battleline" id="px-s-battle">未进入战斗</div>
       <div id="px-simple-st">—</div>
       <button type="button" id="px-s-perm-award">领取永久奖励</button>
+      <button type="button" id="px-s-week-award">领取周奖励</button>
       <button type="button" id="px-s-yuba-now">手动签到</button>
       <button type="button" id="px-boss-open" title="快捷键 Alt+Shift+B">老板模式</button>
       <button type="button" id="px-game-restart">卡住了？重启游戏</button>
@@ -7369,8 +7394,13 @@
               <button type="button" id="px-perm-award">领取永久奖励</button>
               <span id="px-perm-award-st">只领当前房间已经可以领的永久成就</span>
             </div>
+            <div class="px-row">
+              <button type="button" id="px-week-award">领取周奖励</button>
+              <span id="px-week-award-st">只领当前房间已经可以领的周成就</span>
+            </div>
             <div class="px-hint" style="margin-left:0">
-              只领已经可以领的永久成就。像连击器一样每秒约 50 发连发请求，一发命中即停；单个成就连发约 8 秒未中会跳过。没有可领项，或这个房间 3 个名额已满时停止。再点一次停止。
+              只领已经可以领的成就。像连击器一样每秒约 50 发连发请求，一发命中即停；单个成就连发约 8 秒未中会跳过。没有可领项，或这个房间 3 个名额已满时停止。再点一次停止。
+              永久成就名额不刷新；周成就名额每周日 24 点重置。两个按钮各自独立，可以同时点。
             </div>
           </div>
         </div>
@@ -8220,10 +8250,14 @@
     const simpleYubaBtn = $id('px-s-yuba-now');
     if (simpleYubaBtn) simpleYubaBtn.onclick = () => startYubaSign('manual');
     const permBtn = $('#px-perm-award');
-    if (permBtn) permBtn.onclick = () => startPermAwardClaim();
+    if (permBtn) permBtn.onclick = () => startAwardClaim('perm');
     const simplePermBtn = $id('px-s-perm-award');
-    if (simplePermBtn) simplePermBtn.onclick = () => startPermAwardClaim();
-    updatePermAwardUi();
+    if (simplePermBtn) simplePermBtn.onclick = () => startAwardClaim('perm');
+    const weekBtn = $('#px-week-award');
+    if (weekBtn) weekBtn.onclick = () => startAwardClaim('week');
+    const simpleWeekBtn = $id('px-s-week-award');
+    if (simpleWeekBtn) simpleWeekBtn.onclick = () => startAwardClaim('week');
+    updateAwardUi();
     $s('#px-s-run').onchange = () => applySimple();
     $s('#px-s-stealth').onchange = () => applySimple();
     $s('#px-s-brute').onchange = () => applySimple();
