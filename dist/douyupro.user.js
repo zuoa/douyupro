@@ -4225,6 +4225,25 @@ function dyproHebFish(value) {
   return String(Math.round(Number(value)) / 100);
 }
 
+// 网址上的短房间号 (vipId) 和真实 room_id 可能不同，高能弹幕接口只认真实 room_id。
+// 页面内嵌的房间信息里带着这一对，取能对上当前房间的那个
+function dyproHebRoomId() {
+  const current = dyproRoomId();
+  try {
+    const pair = /\\"room_id\\":(\d+),\\"vipId\\":(\d+)/;
+    const nodes = document.querySelectorAll("script:not([src])");
+    for (let i = 0; i < nodes.length; i += 1) {
+      const text = nodes[i].textContent || "";
+      if (text.indexOf("vipId") < 0) continue;
+      const found = text.match(pair);
+      if (found && (found[1] === current || found[2] === current)) return found[1];
+    }
+  } catch (err) {
+    /* 读不到就用原来的房间号 */
+  }
+  return current;
+}
+
 function dyproHebPost(path, params) {
   const body = Object.keys(params).map((key) => {
     const value = params[key];
@@ -4274,7 +4293,7 @@ function dyproHebPlan(panel, tiers) {
 
 async function dyproHebCount(page) {
   if (dyproPreview() || !dyproIsLoggedIn()) return;
-  const rid = dyproRoomId();
+  const rid = dyproHebRoomId();
   if (!/^\d+$/.test(rid)) return;
   try {
     const ret = await dyproHebPost("panel", { rid });
@@ -4302,7 +4321,7 @@ async function dyproUseHypeCards(page) {
     dyproToast("请先登录斗鱼", "warning");
     return;
   }
-  const rid = dyproRoomId();
+  const rid = dyproHebRoomId();
   if (!/^\d+$/.test(rid)) {
     dyproToast("没读到房间号", "warning");
     return;
@@ -4318,7 +4337,7 @@ async function dyproUseHypeCards(page) {
     say("正在读取卡片…");
     const panelRet = await dyproHebPost("panel", { rid });
     if (!panelRet || Number(panelRet.error) !== 0) {
-      throw new Error("读取卡片失败：" + ((panelRet && (panelRet.msg || panelRet.message)) || "没有返回内容"));
+      throw new Error("读取卡片失败（房间 " + rid + "）：" + ((panelRet && (panelRet.msg || panelRet.message)) || "没有返回内容"));
     }
     const data = panelRet.data || {};
     if (dyproHebPending(data.lastOrder)) throw new Error("上一条高能弹幕还在审核中，等它结束后再提交");
@@ -4345,8 +4364,8 @@ async function dyproUseHypeCards(page) {
     if (!submitRet || Number(submitRet.error) !== 0) {
       const code = Number(submitRet && submitRet.error);
       const msg = (submitRet && (submitRet.msg || submitRet.message)) || "没有返回内容";
-      if (code === 8007) throw new Error("提交失败：内容连续多次没通过审核，请 5 分钟后再试");
-      throw new Error("提交失败：" + (code === 9002 ? "请先登录斗鱼" : msg));
+      if (code === 8007) throw new Error("提交失败（房间 " + rid + "）：内容连续多次没通过审核，请 5 分钟后再试");
+      throw new Error("提交失败（房间 " + rid + "）：" + (code === 9002 ? "请先登录斗鱼" : msg));
     }
     const order = submitRet.data && submitRet.data.order;
     const done = order
