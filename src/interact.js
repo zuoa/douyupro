@@ -51,7 +51,8 @@ function dyproHebPending(lastOrder) {
   return Number(lastOrder.auditStatus) === 0 || Number(lastOrder.acceptStatus) === 2;
 }
 
-// 和官方 H5 同一套算法：选一个能覆盖全部卡片的最低档，档位价减去卡片抵扣就是另付的鱼翅
+// 和官方 H5 同一套算法：选一个能覆盖全部卡片的最低档。提交时传档位原价和卡片数量，
+// 抵扣由服务端算；这里算出的 pay 只是确认框里要显示的另付鱼翅
 function dyproHebPlan(panel, tiers) {
   const prop = (panel && panel.danmuPropInfo) || {};
   const count = Number(prop.availableNum) || 0;
@@ -65,7 +66,7 @@ function dyproHebPlan(panel, tiers) {
     throw new Error(count + " 张卡共 " + dyproHebFish(count * unit) + " 鱼翅，超过最高档 " + dyproHebFish(sorted[sorted.length - 1].price) + " 鱼翅，一次提交用不完");
   }
   const voice = tier.voiceTypes && tier.voiceTypes[0] ? Number(tier.voiceTypes[0].key) || 0 : 0;
-  return { count, unit, tier, price: Number(tier.price) - count * unit, voice, wordsLimit: Number(tier.wordsLimit) || 0 };
+  return { count, unit, tier, pay: Number(tier.price) - count * unit, voice, wordsLimit: Number(tier.wordsLimit) || 0 };
 }
 
 async function dyproHebCount(page) {
@@ -114,7 +115,7 @@ async function dyproUseHypeCards(page) {
     say("正在读取卡片…");
     const panelRet = await dyproHebPost("panel", { rid });
     if (!panelRet || Number(panelRet.error) !== 0) {
-      throw new Error((panelRet && (panelRet.msg || panelRet.message)) || "读取高能弹幕面板失败");
+      throw new Error("读取卡片失败：" + ((panelRet && (panelRet.msg || panelRet.message)) || "没有返回内容"));
     }
     const data = panelRet.data || {};
     if (dyproHebPending(data.lastOrder)) throw new Error("上一条高能弹幕还在审核中，等它结束后再提交");
@@ -122,7 +123,7 @@ async function dyproUseHypeCards(page) {
     if (plan.wordsLimit && content.length > plan.wordsLimit) {
       throw new Error("这一档最多 " + plan.wordsLimit + " 个字，现在 " + content.length + " 个");
     }
-    const pay = plan.price > 0 ? "，另付 " + dyproHebFish(plan.price) + " 鱼翅" : "，不用另付鱼翅";
+    const pay = plan.pay > 0 ? "，另付 " + dyproHebFish(plan.pay) + " 鱼翅" : "，不用另付鱼翅";
     const sure = window.confirm("将用掉全部 " + plan.count + " 张高能弹幕卡（" + dyproHebFish(plan.tier.price) + " 鱼翅档" + pay + "），内容「" + content + "」提交审核，之后不会自动确认发送。确定？");
     if (!sure) {
       say("已取消，没有提交");
@@ -132,7 +133,7 @@ async function dyproUseHypeCards(page) {
     const last = data.lastOrder && !data.lastOrder.userCancel ? data.lastOrder : null;
     const submitRet = await dyproHebPost("submit", {
       rid,
-      price: plan.price,
+      price: Number(plan.tier.price),
       content,
       timbreType: plan.voice,
       lastVoiceRecordId: last && Number(last.auditStatus) === 1 && Number(last.acceptStatus) === 1 ? last.voiceRecordId : "",
@@ -140,9 +141,9 @@ async function dyproUseHypeCards(page) {
     });
     if (!submitRet || Number(submitRet.error) !== 0) {
       const code = Number(submitRet && submitRet.error);
-      const msg = (submitRet && (submitRet.msg || submitRet.message)) || "提交失败";
-      if (code === 8007) throw new Error("内容连续多次没通过审核，请 5 分钟后再试");
-      throw new Error(code === 9002 ? "请先登录斗鱼" : msg);
+      const msg = (submitRet && (submitRet.msg || submitRet.message)) || "没有返回内容";
+      if (code === 8007) throw new Error("提交失败：内容连续多次没通过审核，请 5 分钟后再试");
+      throw new Error("提交失败：" + (code === 9002 ? "请先登录斗鱼" : msg));
     }
     const order = submitRet.data && submitRet.data.order;
     const done = order
