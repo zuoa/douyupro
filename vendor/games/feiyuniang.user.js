@@ -1703,24 +1703,23 @@
         #toggle{background:rgba(155,198,122,.92);color:#183121;font-weight:650}#toggle.on{background:rgba(45,94,63,.8);color:#f4fff4}
         #mini{display:none;background:rgba(20,40,32,.8);backdrop-filter:blur(14px);color:#e5f8c8}:host(.collapsed){width:auto}:host(.collapsed) .panel{display:none}:host(.collapsed) #mini{display:block}
         @media(max-width:380px){#title{font-size:14px}}@media(max-height:480px){.panel{max-height:calc(100dvh - 32px)}}
-        :host(.embedded){position:static;display:block;width:100%;z-index:auto}
+        :host(.embedded){position:static;display:block;width:100%;z-index:auto;color:var(--dypro-ink,#edf4f1);font:400 13px/1.45 var(--dypro-cn,system-ui)}
         :host(.embedded) .panel{max-height:none;background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
         :host(.embedded) header,:host(.embedded) #toggle,:host(.embedded) #mini{display:none}
         :host(.embedded) .meta{padding:0 0 6px}
         :host(.embedded) .summary{padding-bottom:0;max-height:none}
         :host(.embedded) .actions{padding:8px 0 0;border-top:0;justify-content:flex-start}
-        :host(.embedded) .settings{padding:10px 0 12px;background:transparent;border-color:#2a4a52}
-        :host(.embedded) button{border:1px solid #2f555c;border-radius:0;background:#17343c;color:#e7f0ea;box-shadow:none;font:560 13px/1 "Familjen Grotesk","PingFang SC",sans-serif}
-        :host(.embedded) button:hover{background:#234852}
-        :host(.embedded) #toggle{background:#ffb020;border-color:#ffb020;color:#10242b}
-        :host(.embedded) #toggle.on{background:#17343c;border-color:#ffb020;color:#ffb020}
-        :host(.embedded) button:focus-visible,:host(.embedded) input:focus-visible,:host(.embedded) select:focus-visible{outline-color:#ffb020}
-        :host(.embedded) .stat span,:host(.embedded) small,:host(.embedded) #version{color:#d7c4a1}
-        :host(.embedded) .stat b{color:#f3f6f2}
-        :host(.embedded) #chat,:host(.embedded) #log{color:#e7f0ea;text-shadow:none}
-        :host(.embedded) #log{background:transparent;border:1px solid #2a4a52;border-radius:0}
-        :host(.embedded) select,:host(.embedded) input[type=number]{background:#17343c;border-color:#2f555c;border-radius:0;color:#f3f6f2}
-        :host(.embedded) input[type=checkbox]{accent-color:#ffb020}
+        :host(.embedded) .settings{padding:10px 0 12px;background:transparent;border-color:var(--dypro-hair,#1b3540)}
+        :host(.embedded) .groupTitle{border-color:var(--dypro-hair,#1b3540);color:var(--dypro-ink3,#7a928a)}
+        :host(.embedded) button{border:1px solid var(--dypro-edge,#2b5360);border-radius:0;background:var(--dypro-p2,#14303a);color:var(--dypro-ink,#edf4f1);box-shadow:none;font:500 13px/1.35 var(--dypro-cn,system-ui)}
+        :host(.embedded) button:hover{background:var(--dypro-p3,#1b3f4b)}
+        :host(.embedded) :is(button,input,select):focus-visible{outline-color:var(--dypro-tally,#ffb224)}
+        :host(.embedded) :is(.stat span,small,#version){color:var(--dypro-ink2,#b4c6bf)}
+        :host(.embedded) .stat b{color:var(--dypro-ink,#edf4f1);font-family:var(--dypro-mono,monospace)}
+        :host(.embedded) :is(#chat,#log){color:var(--dypro-ink,#edf4f1);text-shadow:none}
+        :host(.embedded) #log{background:transparent;border:1px solid var(--dypro-hair,#1b3540);border-radius:0}
+        :host(.embedded) :is(select,input[type=number]){background:var(--dypro-p2,#14303a);border-color:var(--dypro-edge,#2b5360);border-radius:0;color:var(--dypro-ink,#edf4f1)}
+        :host(.embedded) input[type=checkbox]{accent-color:var(--dypro-tally,#ffb224)}
       </style>
       <button id="mini" aria-label="打开肥渔娘面板">肥渔娘</button>
       <section class="panel" aria-label="肥渔娘配置">

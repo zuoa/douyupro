@@ -45,16 +45,22 @@ function dyproSetFoldMeta(scope, id, text, active) {
 }
 
 function dyproQuickBarHtml() {
-  return '<div class="dypro-quickbar" data-quickbar aria-label="快捷操作">'
-    + '<button type="button" data-quick="cinema" aria-pressed="false" title="影院模式 (Alt+C)">影院</button>'
-    + '<button type="button" data-quick="audioOnly" aria-pressed="false" title="仅听声音省电">仅听声</button>'
-    + '<button type="button" data-quick="night" aria-pressed="false" title="夜间页面">夜间</button>'
-    + '<button type="button" data-quick="boss" title="老板键静音遮罩 (Alt+B)">老板键</button>'
-    + '<button type="button" data-quick="shot" title="纯净画面截图 (Alt+S)">截图</button>'
-    + '<button type="button" data-quick="pip" title="当前直播画中画">画中画</button>'
-    + '<button type="button" data-quick="wall" aria-pressed="false" title="打开 / 收起监控墙">监控墙</button>'
-    + '<button type="button" data-quick="signin" title="一键执行今日全部签到">一键全签</button>'
-    + "</div>";
+  const keys = [
+    ["cinema", "影院", "影院模式 (Alt+C)", '<rect x="3" y="5" width="18" height="14"/><path d="M7 5v14M17 5v14"/>', true],
+    ["audioOnly", "仅听声", "仅听声音省电", '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6"/><rect x="17" y="14" width="4" height="6"/>', true],
+    ["night", "夜间", "夜间页面", '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', true],
+    ["boss", "老板键", "老板键静音遮罩 (Alt+B)", '<path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8M8 16h6"/>'],
+    ["shot", "截图", "纯净画面截图 (Alt+S)", '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'],
+    ["pip", "画中画", "当前直播画中画", '<rect x="3" y="5" width="18" height="14"/><rect x="12" y="11" width="6" height="5"/>'],
+    ["wall", "监控墙", "打开 / 收起监控墙", '<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>', true],
+    ["signin", "全签", "一键执行今日全部签到", '<path d="M5 12.5l4.5 4.5L19 7.5"/>']
+  ];
+  const buttons = keys.map(([id, label, title, icon, toggle]) => {
+    return '<button type="button" data-quick="' + id + '" title="' + title + '"'
+      + (toggle ? ' aria-pressed="false"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">'
+      + icon + '</svg><span>' + label + '</span></button>';
+  }).join("");
+  return '<div class="dypro-quickbar" data-quickbar role="group" aria-label="快捷操作">' + buttons + '</div>';
 }
 
 function dyproSyncQuickBar() {
@@ -79,15 +85,25 @@ function dyproSyncRailDots() {
   const desk = dyproDeskEl || document.getElementById("dypro-desk");
   if (!desk) return;
   const state = dyproLoad();
+  const runningGames = ["fish", "knight", "melon", "yuniang"].filter((id) => dyproLiveSources.has(id));
   const activeTabs = {
     play: dyproLiveSources.has("sleep") || !!state.play.audioOnly || !!state.play.cinema,
     interact: !!(state.interact.replyOn || state.interact.thanksOn || state.interact.muteOn),
-    games: dyproLiveSources.has("fish") || dyproLiveSources.has("knight") || dyproLiveSources.has("melon") || dyproLiveSources.has("yuniang"),
+    games: runningGames.length > 0,
     tasks: dyproLiveSources.has("task")
   };
+  const gameStat = desk.querySelector('#dypro-page-games .dypro-sec-stat');
+  if (gameStat) {
+    gameStat.hidden = !activeTabs.games;
+    gameStat.classList.toggle("is-on", activeTabs.games);
+    if (activeTabs.games) {
+      const label = runningGames.length === 1 ? dyproLiveLabels[runningGames[0]] : runningGames.length + " 项";
+      gameStat.textContent = label + "运行中";
+    }
+  }
   desk.querySelectorAll(".dypro-rail [data-tab]").forEach((btn) => {
     const id = btn.getAttribute("data-tab");
-    btn.classList.toggle("has-active", Boolean(activeTabs[id]));
+    btn.classList.toggle("is-live", Boolean(activeTabs[id]));
   });
 }
 
@@ -141,6 +157,14 @@ function dyproUpdateChipChrome() {
     ? "运行中（红灯）：" + names.join("、")
     : "待机（琥珀灯）";
   chip.title = "DouyuPro · " + stateTip + " · 点击展开，拖动移位，Alt+P 开关";
+  if (dyproDeskEl) {
+    const status = dyproDeskEl.querySelector(".dypro-status");
+    status.title = stateTip;
+    status.querySelector(".dypro-tally").classList.toggle("is-live", active);
+    const label = status.querySelector("[data-desk-state]");
+    const text = active ? "运行中" : "待机";
+    if (label.textContent !== text) label.textContent = text;
+  }
   if (badge) {
     const text = dyproChipBadges.hype || dyproChipBadges.sleep || "";
     badge.textContent = text;
@@ -182,8 +206,8 @@ function dyproSetHype(on) {
 function dyproClampChip(x, y, chip) {
   const w = (chip && chip.offsetWidth) || 74;
   const h = (chip && chip.offsetHeight) || 36;
-  const maxX = Math.max(8, window.innerWidth - w - 8);
-  const maxY = Math.max(8, window.innerHeight - h - 8);
+  const maxX = Math.max(8, document.documentElement.clientWidth - w - 8);
+  const maxY = Math.max(8, document.documentElement.clientHeight - h - 8);
   return {
     x: Math.min(maxX, Math.max(8, x)),
     y: Math.min(maxY, Math.max(8, y))
@@ -193,7 +217,7 @@ function dyproClampChip(x, y, chip) {
 function dyproPositionDesk() {
   const chip = dyproChipEl || document.getElementById("dypro-chip");
   const desk = dyproDeskEl || document.getElementById("dypro-desk");
-  if (!chip || !desk) return;
+  if (!chip || !desk || !desk.classList.contains("is-open")) return;
   if (window.innerWidth <= 720) {
     desk.style.left = "";
     desk.style.top = "";
@@ -202,16 +226,16 @@ function dyproPositionDesk() {
     return;
   }
   const rect = chip.getBoundingClientRect();
-  const deskW = Math.min(448, window.innerWidth - 28);
-  const deskH = Math.min(640, window.innerHeight - 36);
-  let left = rect.left;
-  if (left + deskW > window.innerWidth - 12) {
-    left = Math.max(12, rect.right - deskW);
-  }
+  const { width: deskW, height: deskH } = desk.getBoundingClientRect();
+  const { clientWidth, clientHeight } = document.documentElement;
+  const maxLeft = clientWidth - deskW - 12;
+  const maxTop = clientHeight - deskH - 12;
+  const preferredLeft = rect.left > maxLeft ? rect.right - deskW : rect.left;
+  const left = Math.max(12, Math.min(preferredLeft, maxLeft));
   let top = rect.bottom + 10;
-  if (top + deskH > window.innerHeight - 12) {
+  if (top > maxTop) {
     const above = rect.top - deskH - 10;
-    top = above >= 12 ? above : Math.max(12, window.innerHeight - deskH - 12);
+    top = above >= 12 ? above : Math.max(12, maxTop);
   }
   desk.style.left = Math.round(left) + "px";
   desk.style.top = Math.round(top) + "px";
@@ -280,10 +304,16 @@ function dyproSetOpen(open) {
     dyproSave();
     dyproApplyChipPosition();
   }
+  const returnFocus = !open && desk.contains(document.activeElement);
   desk.classList.toggle("is-open", Boolean(open));
   chip.setAttribute("aria-expanded", open ? "true" : "false");
+  if (returnFocus) chip.focus({ preventScroll: true });
   if (open) {
     if (typeof dyproHideRevPop === "function") dyproHideRevPop(true);
+    const rid = dyproRoomId();
+    const room = desk.querySelector(".dypro-room");
+    room.textContent = rid ? "房间 " + rid : "";
+    room.hidden = !rid;
     dyproPositionDesk();
     const active = desk.querySelector(".dypro-section.is-on");
     if (active) {
@@ -298,11 +328,16 @@ function dyproShowTab(id, opts) {
   const desk = dyproDeskEl || document.getElementById("dypro-desk");
   if (!desk) return;
   if (!dyproSections.some((s) => s.id === id)) id = dyproSections[0] ? dyproSections[0].id : "clean";
-  desk.querySelectorAll("[data-tab]").forEach((button) => {
-    button.setAttribute("aria-selected", button.getAttribute("data-tab") === id ? "true" : "false");
+  if (desk.querySelector(".dypro-section.is-on")?.dataset.page !== id) {
+    desk.querySelector(".dypro-main").scrollTop = 0;
+  }
+  desk.querySelectorAll(".dypro-rail [data-tab]").forEach((button) => {
+    const active = button.dataset.tab === id;
+    button.setAttribute("aria-selected", String(active));
+    button.tabIndex = active ? 0 : -1;
   });
-  desk.querySelectorAll("[data-page]").forEach((page) => {
-    const active = page.getAttribute("data-page") === id;
+  desk.querySelectorAll(".dypro-section").forEach((page) => {
+    const active = page.dataset.page === id;
     page.classList.toggle("is-on", active);
     if (active) {
       const sec = dyproSections.find((s) => s.id === id);
@@ -318,6 +353,17 @@ function dyproShowTab(id, opts) {
   }
 }
 
+function dyproSyncSectionStat(page) {
+  if (page.dataset.page === "games") return;
+  const stat = page.querySelector(".dypro-sec-stat");
+  const switches = page.querySelectorAll(".dypro-switch input[type=checkbox]");
+  if (switches.length < 2) return;
+  const on = Array.from(switches).filter((input) => input.checked).length;
+  stat.textContent = "已开 " + on + "/" + switches.length;
+  stat.hidden = false;
+  stat.classList.toggle("is-on", on > 0);
+}
+
 function dyproRefreshUI() {
   const desk = dyproDeskEl || document.getElementById("dypro-desk");
   if (!desk) return;
@@ -325,8 +371,11 @@ function dyproRefreshUI() {
   if (guide) guide.hidden = Boolean(dyproLoad().ui.onboarded);
   dyproSections.forEach((section) => {
     const page = desk.querySelector('[data-page="' + section.id + '"]');
-    if (page && section.sync) section.sync(page);
+    if (!page) return;
+    if (section.sync) section.sync(page);
+    dyproSyncSectionStat(page);
   });
+  desk.querySelector("[data-desk-hotkeys]").hidden = !dyproLoad().hotkeys.enabled;
   dyproApplyChipPosition();
   dyproUpdateChipChrome();
   dyproSyncQuickBar();
@@ -417,14 +466,24 @@ function dyproMountPanel() {
   desk.setAttribute("role", "dialog");
   desk.setAttribute("aria-label", "DouyuPro");
   const rail = dyproSections.map((section, index) => {
-    return '<button type="button" role="tab" data-tab="' + section.id + '" aria-selected="' + (index === 0 ? "true" : "false") + '">' + section.label + "</button>";
+    return '<button type="button" role="tab" id="dypro-tab-' + section.id + '" aria-controls="dypro-page-' + section.id
+      + '" data-tab="' + section.id + '" aria-selected="' + (index === 0) + '" tabindex="' + (index === 0 ? 0 : -1) + '">' + section.label + '</button>';
   }).join("");
   const onboardHidden = dyproLoad().ui.onboarded ? " hidden" : "";
   const onboard = '<div class="dypro-onboard" data-onboard' + onboardHidden + '><div><b>欢迎使用 DouyuPro</b><span>顶部快捷栏一键影院/听声/截图/监控墙/签到；各页次要选项已折叠按需展开；支持 Alt+P 开关、Alt+B 老板键。</span></div><button type="button" class="dypro-ghost" data-onboard-ok>知道了</button></div>';
   const pages = dyproSections.map((section, index) => {
-    return '<section class="dypro-section' + (index === 0 ? " is-on" : "") + '" data-page="' + section.id + '" role="tabpanel"><h2>' + section.title + '</h2><p class="dypro-lead">' + section.lead + "</p>" + section.html + "</section>";
+    return '<section class="dypro-section' + (index === 0 ? " is-on" : "") + '" id="dypro-page-' + section.id
+      + '" data-page="' + section.id + '" role="tabpanel" aria-labelledby="dypro-tab-' + section.id + '">'
+      + '<div class="dypro-sec-head"><h2>' + section.title + '</h2><span class="dypro-sec-stat" hidden></span></div>'
+      + '<p class="dypro-lead">' + section.lead + '</p>' + section.html + '</section>';
   }).join("");
-  desk.innerHTML = '<div class="dypro-rail" role="tablist">' + rail + '</div><div class="dypro-main">' + dyproQuickBarHtml() + onboard + pages + "</div>";
+  desk.innerHTML = '<header class="dypro-head"><strong class="dypro-brand">DouyuPro</strong>'
+    + '<div class="dypro-status" role="status"><span class="dypro-tally" aria-hidden="true"></span><span data-desk-state>待机</span></div>'
+    + '<span class="dypro-room" hidden></span><button type="button" class="dypro-desk-close" data-desk-close aria-label="关闭面板" title="关闭面板 (Esc)">×</button></header>'
+    + dyproQuickBarHtml()
+    + '<div class="dypro-body"><div class="dypro-rail" role="tablist" aria-label="面板功能" aria-orientation="vertical">' + rail + '</div>'
+    + '<div class="dypro-main">' + onboard + pages + '<div class="dypro-fade" aria-hidden="true"></div></div></div>'
+    + '<footer class="dypro-foot"><span>v' + DYPRO_VERSION + '</span><span><span data-desk-hotkeys>Alt+P 开关 · </span>Esc 关闭</span></footer>';
 
   document.documentElement.appendChild(chip);
   document.documentElement.appendChild(desk);
@@ -432,6 +491,10 @@ function dyproMountPanel() {
   dyproDeskEl = desk;
 
   desk.addEventListener("click", (event) => {
+    if (event.target.closest("[data-desk-close]")) {
+      dyproSetOpen(false);
+      return;
+    }
     const quick = event.target.closest("[data-quick]");
     if (quick) {
       dyproHandleQuickAction(quick.getAttribute("data-quick"));
@@ -448,6 +511,32 @@ function dyproMountPanel() {
       const box = desk.querySelector("[data-onboard]");
       if (box) box.hidden = true;
     }
+  });
+
+  desk.addEventListener("change", (event) => {
+    if (event.target.matches(".dypro-switch input[type=checkbox]")) {
+      dyproSyncSectionStat(event.target.closest(".dypro-section"));
+      if (event.target.dataset.key === "hotkeys") {
+        desk.querySelector("[data-desk-hotkeys]").hidden = !event.target.checked;
+      }
+    }
+  });
+
+  const tabs = Array.from(desk.querySelectorAll(".dypro-rail [data-tab]"));
+  desk.querySelector(".dypro-rail").addEventListener("keydown", (event) => {
+    const current = tabs.indexOf(event.target);
+    if (current === -1) return;
+    let next;
+    switch (event.key) {
+      case "ArrowUp": next = (current - 1 + tabs.length) % tabs.length; break;
+      case "ArrowDown": next = (current + 1) % tabs.length; break;
+      case "Home": next = 0; break;
+      case "End": next = tabs.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    dyproShowTab(tabs[next].dataset.tab);
+    tabs[next].focus();
   });
 
   // Draggable & edge-collapsible PRO chip
@@ -522,7 +611,7 @@ function dyproMountPanel() {
   });
 
   chip.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
+    if (event.target === chip && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
       dyproSetOpen(!desk.classList.contains("is-open"));
     }
@@ -587,12 +676,14 @@ function dyproMountPanel() {
   dyproSections.forEach((section) => {
     const page = desk.querySelector('[data-page="' + section.id + '"]');
     if (section.bind) section.bind(page);
+    dyproSyncSectionStat(page);
   });
 
   const savedTab = dyproLoad().ui.lastTab;
   if (savedTab && dyproSections.some((s) => s.id === savedTab)) {
     dyproShowTab(savedTab, { skipSave: true });
   }
+  desk.querySelector("[data-desk-hotkeys]").hidden = !dyproLoad().hotkeys.enabled;
   dyproApplyChipPosition();
   dyproUpdateChipChrome();
   dyproSyncQuickBar();

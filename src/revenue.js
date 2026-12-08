@@ -449,6 +449,7 @@ function dyproRenderRevChart(data, mode) {
     const list = (data.daily || []).slice(0, count).reverse();
     bars = list.map((day) => ({
       label: String(day.revenueDate || "").slice(5),
+      current: Boolean(data.dataDate && day.revenueDate === data.dataDate),
       value: Number(day.revenue || 0),
       tip: String(day.revenueDate || "") + " · " + dyproFmtMoney(day.revenue) + " · 送礼 " + dyproFmtInt(day.payingUserCount) + "人"
     }));
@@ -461,9 +462,9 @@ function dyproRenderRevChart(data, mode) {
   const maxVal = Math.max(1, ...bars.map((b) => b.value));
   const dense = bars.length > 10;
   const cols = bars.map((b, i) => {
-    const pct = Math.max(4, Math.round((b.value / maxVal) * 100));
-    const showLabel = !dense || i === 0 || i === bars.length - 1 || i % Math.ceil(bars.length / 5) === 0;
-    return '<div class="dypro-rev-bar" title="' + dyproEscape(b.tip) + '">'
+    const pct = Math.max(0, (b.value / maxVal) * 100);
+    const showLabel = b.current || !dense || i === 0 || i === bars.length - 1 || i % Math.ceil(bars.length / 5) === 0;
+    return '<div class="dypro-rev-bar' + (b.current ? ' is-current' : '') + '" title="' + dyproEscape(b.tip) + '">'
       + '<div class="dypro-rev-bar-track"><span style="height:' + pct + '%"></span></div>'
       + '<small>' + (showLabel ? dyproEscape(b.label) : "") + "</small>"
       + "</div>";
@@ -580,7 +581,7 @@ dyproSection({
   title: "房间流水",
   lead: "来自熊掌数据的实时流水、送礼榜与近 30 天趋势；悬停 PRO 按钮也可快速预览。",
   html: [
-    '<div class="dypro-field"><div class="dypro-inline dypro-rev-search"><input type="text" data-rev-rid placeholder="输入房间号或链接（默认当前房间）"><button type="button" data-rev-go>查询</button><button type="button" class="dypro-ghost" data-rev-refresh>刷新</button></div></div>',
+    '<div class="dypro-inline dypro-rev-search"><input type="text" data-rev-rid aria-label="房间号或直播间链接" placeholder="输入房间号或链接"><button type="button" class="dypro-go" data-rev-go>查询</button><button type="button" class="dypro-ghost" data-rev-refresh>刷新</button></div>',
     '<div class="dypro-rev-body" data-rev-body><div class="dypro-rev-state">打开此页签自动加载当前房间流水…</div></div>'
   ].join(""),
   onShow(page) {

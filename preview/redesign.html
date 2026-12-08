@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DouyuPro 视觉重设计预览</title>
+<style>
+/* ─────────────────────────  设计令牌  ───────────────────────── */
+:root {
+  /* 磷光青：监视器荧光粉的明暗阶 */
+  --p0: #071216;            /* 凹槽、导航轨 */
+  --p1: #0c1d23;            /* 面板本体 */
+  --p2: #14303a;            /* 键帽 */
+  --p3: #1b3f4b;            /* 键帽 hover */
+  --hair: #1b3540;          /* 发丝线 */
+  --edge: #2b5360;          /* 控件边 */
+  --ink: #edf4f1;
+  --ink2: #b4c6bf;
+  --ink3: #7a928a;
+  /* 提示灯：钨丝灯的琥珀 */
+  --tally: #ffb224;
+  --tally-soft: rgba(255, 178, 36, 0.13);
+  --tally-line: rgba(255, 178, 36, 0.55);
+  --tally-glow: rgba(255, 178, 36, 0.7);
+  --tally-ink: #0c1d23;
+  --air: #ff4d3a;           /* ON AIR */
+  --ok: #5fcf8f;
+
+  --cn: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --pipe: 0 0 8px var(--tally-glow);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: #1a1a1a;
+  color: #d8d8d8;
+  font: 400 14px/1.5 var(--cn);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─────────────────────────  模拟直播间（中性灰，只做背景）  ───────────────────────── */
+.room {
+  --m-bg: #161616; --m-bar: #101010; --m-line: #2a2a2a; --m-text: #bdbdbd; --m-dim: #6f6f6f;
+  position: relative;
+  min-height: 760px;
+  background: var(--m-bg);
+  color: var(--m-text);
+  overflow: hidden;
+}
+.room.is-light { --m-bg: #f3f3f3; --m-bar: #ffffff; --m-line: #e2e2e2; --m-text: #444; --m-dim: #999; }
+.room > header {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 48px; padding: 0 20px;
+  background: var(--m-bar); border-bottom: 1px solid var(--m-line);
+  font-size: 13px; color: var(--m-dim);
+}
+.room-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.room-tools span { margin-right: 4px; }
+.room-tools button {
+  height: 28px; padding: 0 10px; border: 1px solid var(--m-line); background: transparent;
+  color: var(--m-text); font: 400 12px var(--cn); white-space: nowrap; cursor: pointer;
+}
+.room-tools button[aria-pressed="true"] { border-color: #888; }
+.stage {
+  position: absolute; top: 48px; left: 0; right: 340px; bottom: 0;
+  background:
+    radial-gradient(120% 90% at 70% 30%, #3a3327 0%, #1d1a17 45%, #0d0c0b 100%);
+}
+.room.is-light .stage { background: radial-gradient(120% 90% at 70% 30%, #cfc6b4 0%, #8f887b 45%, #4a4640 100%); }
+.stage::after {
+  content: "视频画面（示意）"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  font-size: 13px; color: rgba(255, 255, 255, 0.28); letter-spacing: 0.2em;
+}
+.chat {
+  position: absolute; top: 48px; right: 0; bottom: 0; width: 340px;
+  background: var(--m-bar); border-left: 1px solid var(--m-line);
+  padding: 14px; font-size: 13px; color: var(--m-dim);
+}
+.chat p { margin: 0 0 10px; }
+.chat b { color: var(--m-text); font-weight: 500; }
+
+/* ─────────────────────────  PRO 入口（指示灯）  ───────────────────────── */
+.rd-chip {
+  position: absolute; top: 70px; left: 18px; z-index: 5;
+  display: flex; align-items: center; gap: 8px;
+  height: 36px; padding: 0 10px;
+  background: var(--p1); color: var(--ink);
+  border: 1px solid var(--edge);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  cursor: pointer; user-select: none;
+}
+.rd-chip svg { display: block; }
+.rd-word { font-weight: 600; font-size: 13px; letter-spacing: 0.16em; }
+.rd-led {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--tally);
+  box-shadow: 0 0 0 3px rgba(255, 178, 36, 0.16);
+}
+.rd-led.is-air {
+  background: var(--air);
+  box-shadow: 0 0 0 3px rgba(255, 77, 58, 0.2), 0 0 10px rgba(255, 77, 58, 0.7);
+  animation: rd-blink 1.4s steps(2, end) infinite;
+}
+@keyframes rd-blink { 50% { opacity: 0.45; } }
+
+/* ─────────────────────────  面板  ───────────────────────── */
+.rd-desk {
+  position: absolute; top: 116px; left: 18px; z-index: 4;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto;
+  width: 460px; height: 600px;
+  background: var(--p1); color: var(--ink);
+  border: 1px solid var(--edge);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.rd-desk::before {              /* 切角：面板的签名标记 */
+  content: ""; position: absolute; top: -1px; left: -1px;
+  border-top: 14px solid var(--tally); border-right: 14px solid transparent;
+}
+.rd-desk button { font-family: inherit; border-radius: 0; }
+.rd-desk button:focus-visible,
+.rd-desk input:focus-visible,
+.rd-desk select:focus-visible,
+.rd-desk summary:focus-visible { outline: 2px solid var(--tally); outline-offset: 2px; }
+
+.rd-head {
+  display: flex; align-items: center; gap: 12px;
+  height: 46px; padding: 0 10px 0 20px;
+  border-bottom: 1px solid var(--hair);
+}
+.rd-brand { font-weight: 600; font-size: 14px; letter-spacing: 0.02em; }
+.rd-status { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink2); }
+.rd-room { margin-left: auto; font: 500 11px var(--mono); color: var(--ink3); }
+.rd-x {
+  width: 26px; height: 26px; border: 0; background: transparent;
+  color: var(--ink3); font-size: 18px; line-height: 1; cursor: pointer;
+}
+.rd-x:hover { color: var(--ink); }
+
+/* 键位条：状态键带光管，一次性动作键不带 */
+.rd-keys {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px;
+  padding: 10px 14px 12px;
+  border-bottom: 1px solid var(--hair);
+}
+.rd-key {
+  position: relative;
+  display: grid; justify-items: center; gap: 6px;
+  padding: 9px 2px 11px;
+  border: 1px solid transparent; background: var(--p2);
+  color: var(--ink2); font-size: 12px; line-height: 1; cursor: pointer;
+}
+.rd-key svg { width: 18px; height: 18px; fill: none; stroke: var(--ink3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.rd-key::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 2px;
+  background: var(--hair);
+}
+.rd-key.is-action::after { display: none; }
+.rd-key:hover { background: var(--p3); }
+.rd-key[aria-pressed="true"] { color: var(--tally); }
+.rd-key[aria-pressed="true"] svg { stroke: var(--tally); }
+.rd-key[aria-pressed="true"]::after { background: var(--tally); box-shadow: var(--pipe); }
+
+.rd-body { display: grid; grid-template-columns: 68px minmax(0, 1fr); min-height: 0; }
+
+.rd-rail {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 10px 0;
+  background: var(--p0); border-right: 1px solid var(--hair);
+}
+.rd-rail button {
+  position: relative;
+  height: 34px; padding: 0 12px;
+  border: 0; background: transparent; color: var(--ink3);
+  font-size: 13px; text-align: left; cursor: pointer;
+}
+.rd-rail button::before {
+  content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px;
+  background: transparent;
+}
+.rd-rail button:hover { color: var(--ink2); }
+.rd-rail button[aria-selected="true"] { background: var(--p1); color: var(--ink); }
+.rd-rail button[aria-selected="true"]::before { background: var(--tally); box-shadow: var(--pipe); }
+.rd-rail button.is-live::after {
+  content: ""; position: absolute; right: 10px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px;
+  border-radius: 50%; background: var(--tally); box-shadow: 0 0 6px var(--tally-glow);
+}
+
+.rd-main { min-height: 0; overflow: auto; padding: 18px 18px 0; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+.rd-fade {
+  position: sticky; bottom: 0; height: 28px; margin: 0 -18px;
+  background: linear-gradient(to bottom, rgba(12, 29, 35, 0), var(--p1) 85%);
+  pointer-events: none;
+}
+.rd-page { display: none; }
+.rd-page.is-on { display: block; }
+
+.rd-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rd-sec-head h2 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: 0.01em; }
+.rd-sec-stat { font: 500 11px var(--mono); color: var(--ink3); white-space: nowrap; }
+.rd-sec-stat.is-on { color: var(--tally); }
+.rd-lead { margin: 6px 0 4px; font-size: 12.5px; line-height: 1.6; color: var(--ink3); }
+
+.rd-group {
+  display: flex; align-items: center; gap: 10px;
+  margin: 20px 0 2px;
+  font: 500 11px/1 var(--mono); letter-spacing: 0.12em; color: var(--ink3);
+}
+.rd-group::after { content: ""; flex: 1; height: 1px; background: var(--hair); }
+
+.rd-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 42px; border-top: 1px solid var(--hair);
+  font-size: 13.5px;
+}
+.rd-row:first-child { border-top: 0; }
+.rd-row small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--ink3); }
+
+.rd-sw {
+  appearance: none; -webkit-appearance: none;
+  position: relative; flex: none; width: 34px; height: 18px; margin: 0;
+  border: 1px solid var(--edge); border-radius: 9px; background: var(--hair);
+  cursor: pointer; transition: background 0.16s, border-color 0.16s;
+}
+.rd-sw::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--ink3); transition: transform 0.16s ease, background 0.16s;
+}
+.rd-sw:checked { background: var(--tally); border-color: var(--tally); }
+.rd-sw:checked::after { transform: translateX(16px); background: var(--tally-ink); }
+
+.rd-btn, .rd-seg button {
+  position: relative;
+  height: 34px; padding: 0 12px;
+  border: 1px solid var(--edge); background: var(--p2); color: var(--ink);
+  font-size: 13px; cursor: pointer; white-space: nowrap;
+}
+.rd-btn:hover, .rd-seg button:hover { background: var(--p3); border-color: var(--tally-line); }
+.rd-btn.is-primary { background: var(--tally); border-color: var(--tally); color: var(--tally-ink); font-weight: 600; }
+.rd-btn.is-primary:hover { background: #ffc24d; border-color: #ffc24d; }
+.rd-btn.is-block { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 40px; }
+.rd-btn.is-block.is-hero { height: auto; padding: 9px 12px; display: grid; justify-content: stretch; gap: 2px; text-align: left; }
+.rd-btn.is-hero b { font-size: 14px; font-weight: 600; }
+.rd-btn.is-hero span { font-size: 11.5px; font-weight: 400; opacity: 0.75; }
+.rd-kbd {
+  padding: 1px 5px; border: 1px solid currentColor;
+  font: 500 10.5px/1.4 var(--mono); opacity: 0.6;
+}
+.rd-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.rd-seg.is-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rd-seg button { height: 32px; padding: 0 11px; font-size: 12.5px; }
+.rd-seg.is-num button { flex: 1 1 0; padding: 0 4px; font: 500 12px var(--mono); }
+.rd-seg button[aria-pressed="true"] {
+  border-color: var(--tally-line); background: var(--tally-soft); color: var(--tally);
+}
+.rd-seg button[aria-pressed="true"]::after {
+  content: ""; position: absolute; left: 9px; right: 9px; bottom: 3px; height: 2px;
+  background: var(--tally); box-shadow: var(--pipe);
+}
+.rd-seg.is-num button[aria-pressed="true"]::after { left: 30%; right: 30%; }
+
+.rd-inline { display: flex; gap: 8px; align-items: center; }
+.rd-inline > * { flex: 1 1 0; min-width: 0; }
+.rd-inline > .rd-btn { flex: 0 0 auto; }
+.rd-input, .rd-select {
+  width: 100%; height: 34px; padding: 0 10px;
+  border: 1px solid var(--edge); border-radius: 0; background: var(--p2); color: var(--ink);
+  font: 400 13px var(--cn);
+}
+.rd-input::placeholder { color: var(--ink3); }
+.rd-input.is-num { flex: 0 0 96px; font-family: var(--mono); }
+
+.rd-note { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink3); }
+.rd-note b { color: var(--ink2); font-weight: 500; }
+.rd-num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.rd-amber { color: var(--tally); }
+
+.rd-fold { margin-top: 10px; border: 1px solid var(--hair); background: var(--p0); }
+.rd-fold > summary {
+  display: flex; align-items: center; gap: 9px;
+  height: 38px; padding: 0 12px;
+  font-size: 13px; cursor: pointer; list-style: none; user-select: none;
+}
+.rd-fold > summary::-webkit-details-marker { display: none; }
+.rd-fold > summary::before {
+  content: ""; width: 0; height: 0;
+  border-left: 5px solid var(--ink3); border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+  transition: transform 0.14s ease;
+}
+.rd-fold[open] > summary::before { transform: rotate(90deg); border-left-color: var(--tally); }
+.rd-fold > summary:hover { background: rgba(255, 255, 255, 0.025); }
+.rd-fold-meta { margin-left: auto; font: 500 11px/1 var(--mono); font-style: normal; color: var(--ink3); }
+.rd-fold-meta.is-on { color: var(--tally); }
+.rd-fold-body { padding: 2px 12px 10px; border-top: 1px solid var(--hair); }
+
+.rd-spark { position: relative; margin-top: 8px; padding: 8px 8px 4px; border: 1px solid var(--hair); background: var(--p0); }
+.rd-spark svg { display: block; width: 100%; height: 44px; }
+.rd-meter { font: 500 11px var(--mono); color: var(--tally); }
+
+.rd-card { padding: 10px 12px; border: 1px solid var(--hair); background: var(--p0); font-size: 12.5px; line-height: 1.7; color: var(--ink2); }
+.rd-card b { color: var(--tally); font-weight: 500; }
+.rd-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.rd-kpi { padding: 9px 10px; border: 1px solid var(--hair); background: var(--p0); }
+.rd-kpi > span { display: block; font-size: 11.5px; color: var(--ink3); }
+.rd-kpi b { display: block; margin: 3px 0 2px; font: 600 16px/1.2 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rd-kpi small { font: 500 11px var(--mono); color: var(--ink3); }
+.rd-delta { margin-left: 6px; color: var(--air); }
+.rd-bars { display: flex; align-items: flex-end; gap: 6px; height: 64px; margin-top: 14px; padding: 0 2px; border-bottom: 1px solid var(--hair); }
+.rd-bars i { flex: 1; background: var(--edge); }
+.rd-bars i.is-cur { background: var(--tally); box-shadow: var(--pipe); }
+.rd-bars-x { display: flex; gap: 6px; margin-top: 4px; font: 500 10px var(--mono); color: var(--ink3); }
+.rd-bars-x span { flex: 1; text-align: center; }
+.rd-rank { margin: 10px 0 0; padding: 0; list-style: none; font-size: 12.5px; }
+.rd-rank li { display: grid; grid-template-columns: 22px 1fr auto 38px; gap: 8px; align-items: baseline; padding: 5px 0; border-top: 1px solid var(--hair); }
+.rd-rank li:first-child { border-top: 0; }
+.rd-rank .rd-no { font: 500 11px var(--mono); color: var(--tally); }
+.rd-rank .rd-amt { font: 500 12px var(--mono); font-variant-numeric: tabular-nums; }
+.rd-rank .rd-pct { font: 500 11px var(--mono); color: var(--ink3); text-align: right; }
+.rd-table { width: 100%; margin-top: 8px; border-collapse: collapse; font: 500 12px var(--mono); font-variant-numeric: tabular-nums; color: var(--ink2); }
+.rd-table th, .rd-table td { padding: 5px 4px; border-bottom: 1px solid var(--hair); text-align: right; }
+.rd-table th { color: var(--ink3); font-weight: 500; }
+.rd-table th:first-child, .rd-table td:first-child { text-align: left; }
+.rd-latest { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; padding: 9px 10px; border-left: 2px solid var(--tally); background: var(--p2); font-size: 12px; color: var(--ink2); }
+.rd-latest b { font: 600 16px var(--mono); color: var(--ink); }
+.rd-latest time { margin-left: auto; font: 500 11px var(--mono); color: var(--ink3); }
+
+.rd-brand-card { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--hair); background: var(--p0); }
+.rd-brand-card strong { display: block; font-size: 15px; font-weight: 600; }
+.rd-brand-card span { display: block; margin-top: 2px; font-size: 12px; color: var(--ink3); }
+.rd-brand-card a { color: var(--tally); text-decoration: none; }
+.rd-keys-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--hair); background: var(--p0); font-size: 12px; color: var(--ink2); }
+.rd-keys-grid div { display: flex; align-items: center; gap: 8px; }
+.rd-keys-grid kbd { padding: 2px 6px; border: 1px solid var(--edge); background: var(--p2); color: var(--tally); font: 500 11px var(--mono); }
+
+.rd-foot {
+  display: flex; justify-content: space-between;
+  padding: 8px 14px;
+  border-top: 1px solid var(--hair);
+  font: 500 11px var(--mono); color: var(--ink3);
+}
+
+/* ─────────────────────────  Toast  ───────────────────────── */
+.rd-toasts { position: absolute; left: 500px; bottom: 20px; z-index: 6; display: flex; flex-direction: column; gap: 8px; width: 340px; pointer-events: none; }
+.rd-toast {
+  --accent: #6fb7c6;
+  position: relative; overflow: hidden;
+  padding: 9px 28px 10px 12px;
+  border: 1px solid var(--edge); border-left: 3px solid var(--accent);
+  background: var(--p2); color: var(--ink);
+  font-size: 13px; line-height: 1.5;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+  animation: rd-toast-in 0.18s ease-out;
+}
+.rd-toast.is-out { animation: rd-toast-out 0.22s ease-in forwards; }
+.rd-toast--success { --accent: var(--ok); }
+.rd-toast--warning { --accent: var(--tally); }
+.rd-toast--error { --accent: var(--air); }
+.rd-toast::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--accent); opacity: 0.7; animation: rd-drain 3.2s linear forwards; }
+.rd-toast.is-out::after { animation: none; }
+.rd-toast button { position: absolute; top: 5px; right: 6px; border: 0; background: none; color: var(--ink3); font-size: 16px; line-height: 1; cursor: pointer; }
+@keyframes rd-toast-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes rd-toast-out { to { opacity: 0; transform: translateY(8px); } }
+@keyframes rd-drain { to { width: 0; } }
+
+/* ─────────────────────────  设计说明  ───────────────────────── */
+.notes { max-width: 1080px; margin: 0 auto; padding: 56px 24px 96px; }
+.notes h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; color: #f0f0f0; }
+.notes > p { margin: 0 0 32px; color: #9a9a9a; max-width: 60ch; }
+.notes h3 { margin: 0 0 10px; font: 500 11px var(--mono); letter-spacing: 0.14em; color: #8a8a8a; }
+.notes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; }
+.notes p, .notes li { color: #b5b5b5; font-size: 13.5px; line-height: 1.75; }
+.notes ul { margin: 0; padding-left: 18px; }
+.swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.swatches div { padding: 34px 8px 6px; border: 1px solid #333; font: 500 10.5px/1.4 var(--mono); color: #cfcfcf; }
+.specimen { padding: 14px 16px; border: 1px solid #333; background: var(--p1); color: var(--ink); }
+.specimen .t1 { font-size: 20px; font-weight: 600; }
+.specimen .t2 { margin-top: 6px; font-size: 13.5px; }
+.specimen .t3 { margin-top: 6px; font-size: 12px; color: var(--ink3); }
+.specimen .t4 { margin-top: 8px; font: 500 11px var(--mono); letter-spacing: 0.12em; color: var(--ink3); }
+.chips { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 16px; border: 1px solid #333; background: #111; }
+.chips .rd-chip { position: static; }
+.rd-chip.is-folded { width: 16px; padding: 0; justify-content: center; border-color: var(--tally); }
+.rd-chip.is-folded > :not(.rd-led) { display: none; }
+
+@media (max-width: 900px) {
+  .stage { right: 0; }
+  .chat { display: none; }
+  .room > header { padding: 0 12px; }
+  .room > header > span { display: none; }
+  .room-tools { gap: 6px; }
+  .room-tools span { display: none; }
+  .rd-chip { top: auto; bottom: 12px; left: 12px; }
+  .rd-desk { width: calc(100% - 24px); left: 12px; top: 60px; height: auto; max-height: calc(100% - 118px); }
+  .rd-toasts { left: 12px; right: 12px; width: auto; }
+  .notes-grid { grid-template-columns: 1fr; }
+  .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-led.is-air, .rd-toast, .rd-toast::after, .rd-sw::after, .rd-fold > summary::before { animation: none; transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="room" id="room">
+  <header>
+    <span>预览直播间 · 房间 100</span>
+    <div class="room-tools">
+      <span>页面背景</span>
+      <button type="button" data-bg="dark" aria-pressed="true">深色</button>
+      <button type="button" data-bg="light" aria-pressed="false">浅色（斗鱼默认）</button>
+      <span style="margin-left:12px">指示灯</span>
+      <button type="button" data-state="idle" aria-pressed="true">待机</button>
+      <button type="button" data-state="air" aria-pressed="false">运行中</button>
+    </div>
+  </header>
+  <div class="stage"></div>
+  <aside class="chat">
+    <p><b>房管阿明</b> 欢迎来到预览直播间</p>
+    <p><b>阿宁</b> 这画质可以</p>
+    <p><b>老周</b> 666 这波操作拉满</p>
+    <p><b>小满</b> 哈哈哈哈</p>
+  </aside>
+
+  <div class="rd-chip" id="chip" role="button" tabindex="0" aria-expanded="true" title="DouyuPro · 点击展开，拖动移位，Alt+P 开关">
+    <i class="rd-led" id="led"></i>
+    <svg viewBox="10 14 46 35" width="20" height="15" fill="none" aria-hidden="true"><defs><linearGradient id="m-u" x1="23" y1="16" x2="54" y2="33" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffe785"/><stop offset="55%" stop-color="#ffb224"/><stop offset="100%" stop-color="#ff8a18"/></linearGradient><linearGradient id="m-l" x1="23" y1="32" x2="54" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff9914"/><stop offset="100%" stop-color="#df4d12"/></linearGradient><linearGradient id="m-t" x1="11" y1="18" x2="23" y2="46" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f7fcfa"/><stop offset="100%" stop-color="#84d2c4"/></linearGradient></defs><path d="M11.6 19.6C10.9 18.4 12.1 17 13.4 17.7C17.8 20.1 21.1 24.7 22.8 30.6C23.1 31.5 23.1 32.5 22.8 33.4C21.1 39.3 17.8 43.9 13.4 46.3C12.1 47 10.9 45.6 11.6 44.4L16.7 34.7C17.6 33 17.6 31 16.7 29.3L11.6 19.6Z" fill="url(#m-t)"/><path d="M24.2 31.8H54.4C54.2 32.9 53.7 33.9 52.8 34.6C46.5 39.9 38.8 44.3 30.8 46.8C29.4 47.2 28.2 45.8 28.8 44.4L30.4 41C26.7 39.2 24.5 35.9 24.2 31.8Z" fill="url(#m-l)"/><path d="M24.2 32.2C24.7 24.3 29.1 18.4 35.8 15.6C37.1 15 38.4 16.4 37.8 17.7L36.8 20C43.1 21.8 48.6 25.4 53.1 29.8C54.3 31 54.6 31.7 54.4 32.2H24.2Z" fill="url(#m-u)"/><circle cx="42.6" cy="29.1" r="2.5" fill="#07151b"/><circle cx="43.5" cy="28.3" r="0.9" fill="#fffef7"/></svg>
+    <span class="rd-word">PRO</span>
+  </div>
+
+  <div class="rd-desk" id="desk" role="dialog" aria-label="DouyuPro">
+    <div class="rd-head">
+      <span class="rd-brand">DouyuPro</span>
+      <span class="rd-status"><i class="rd-led" id="led2"></i><span id="statusText">待机</span></span>
+      <span class="rd-room">房间 100</span>
+      <button type="button" class="rd-x" id="close" aria-label="收起面板">×</button>
+    </div>
+    <div class="rd-keys" id="keys"></div>
+    <div class="rd-body">
+      <nav class="rd-rail" id="rail" role="tablist"></nav>
+      <div class="rd-main" id="main"></div>
+    </div>
+    <div class="rd-foot"><span>v1.2.0</span><span>Alt+P 收起 · 点击外部关闭</span></div>
+  </div>
+
+  <div class="rd-toasts" id="toasts"></div>
+</div>
+
+<section class="notes">
+  <h1>视觉重设计预览</h1>
+  <p>方向：把「导播台」做成一台真的调音台。面板压在视频上，用完即走，所以颜色只用来报告状态，不用来装饰。</p>
+  <div class="notes-grid">
+    <div>
+      <h3>取向</h3>
+      <ul>
+        <li>保留深青 + 琥珀的身份，但重新分配：琥珀从「到处填充」收敛为<strong>光管</strong>——只有 2px 的一条亮线，标出「正在运行 / 已选中 / 已开启」。</li>
+        <li>实心琥珀只留给每组唯一的主操作，一屏最多一块。</li>
+        <li>结构编码含义：带光管的是状态键（可开可关），不带光管的是一次性动作键。</li>
+        <li>不做毛玻璃：面板长期压在视频上，模糊滤镜会拖慢低配机器，和「挂机省电」的用户诉求冲突。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>签名元素 · 光管</h3>
+      <ul>
+        <li>键位条：开启的键底部亮起一条琥珀光管。</li>
+        <li>左侧导航：当前页左缘亮起同一条光管；有任务在跑的页再多一颗小灯。</li>
+        <li>分段控件：选中项底部亮起光管，和主按钮一眼可分。</li>
+        <li>面板左上角的切角是唯一的品牌标记，其余不加装饰。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>色彩</h3>
+      <div class="swatches">
+        <div style="background:#071216">p0 #071216</div>
+        <div style="background:#0c1d23">p1 #0C1D23</div>
+        <div style="background:#14303a">p2 #14303A</div>
+        <div style="background:#1b3540">hair #1B3540</div>
+        <div style="background:#2b5360">edge #2B5360</div>
+        <div style="background:#edf4f1;color:#111">ink #EDF4F1</div>
+        <div style="background:#7a928a;color:#111">ink3 #7A928A</div>
+        <div style="background:#ffb224;color:#111">tally #FFB224</div>
+      </div>
+    </div>
+    <div>
+      <h3>字体</h3>
+      <div class="specimen">
+        <div class="t1">清爽 · 画面 · 弹幕</div>
+        <div class="t2">去掉广告位与活动背景　13.5px</div>
+        <div class="t3">一键套用预设，或按需开关净化项。12.5px</div>
+        <div class="t4">场景预设 · 已开 5/6 · 0.75× 1.00×</div>
+      </div>
+      <p style="margin:10px 0 0">中文用系统黑体（苹方 / 鸿蒙 / 雅黑）；凡是数字、按键、计数、ID 一律等宽体，按时间码的方式排。想加载品牌字体，但脚本不能发外部请求，所以把「等宽」做成规则而不是字体。</p>
+    </div>
+    <div>
+      <h3>PRO 入口的四种状态</h3>
+      <div class="chips">
+        <div class="rd-chip"><i class="rd-led"></i><span class="rd-word">PRO</span></div>
+        <div class="rd-chip"><i class="rd-led is-air"></i><span class="rd-word">PRO</span></div>
+        <div class="rd-chip is-folded" title="贴边收起"><i class="rd-led"></i></div>
+        <div class="rd-chip is-folded" title="贴边收起 · 运行中"><i class="rd-led is-air"></i></div>
+      </div>
+      <p style="margin:10px 0 0">待机琥珀灯，有任务在跑转红灯闪烁。贴边收起后只剩一颗灯，不占画面。</p>
+    </div>
+    <div>
+      <h3>和现版的差别</h3>
+      <ul>
+        <li>新增顶栏：品牌、运行状态、房间号、关闭按钮。面板第一次有了「我在哪、现在有什么在跑」的答案。</li>
+        <li>快捷栏从 8 个文字按钮改为 6 个带图标的键，并区分状态键和动作键。</li>
+        <li>每页标题右侧显示该页开关统计（已开 5/6），不用点开就能知道。</li>
+        <li>底部渐隐提示还有内容，滚到底自动消失。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+
+  /* ── 片段 ── */
+  function sw(label, on, hint) {
+    return '<label class="rd-row"><span>' + label + (hint ? '<small>' + hint + '</small>' : '') + '</span><input type="checkbox" class="rd-sw"' + (on ? ' checked' : '') + '></label>';
+  }
+  function row(label, right) { return '<div class="rd-row"><span>' + label + '</span>' + right + '</div>'; }
+  function group(t) { return '<div class="rd-group">' + t + '</div>'; }
+  function seg(items, sel, cls) {
+    return '<div class="rd-seg' + (cls ? ' ' + cls : '') + '">' + items.map(function (i) {
+      return '<button type="button" aria-pressed="' + (i === sel) + '">' + i + '</button>';
+    }).join('') + '</div>';
+  }
+  function fold(title, meta, on, body, open) {
+    return '<details class="rd-fold"' + (open ? ' open' : '') + '><summary><span>' + title + '</span><em class="rd-fold-meta' + (on ? ' is-on' : '') + '">' + meta + '</em></summary><div class="rd-fold-body">' + body + '</div></details>';
+  }
+  function ghost(t) { return '<button type="button" class="rd-btn">' + t + '</button>'; }
+  function primary(t, kbd) { return '<button type="button" class="rd-btn is-primary">' + t + (kbd ? '<span class="rd-kbd">' + kbd + '</span>' : '') + '</button>'; }
+
+  var ICON = {
+    cinema: '<rect x="3" y="5" width="18" height="14"/><path d="M7 5v14M17 5v14"/>',
+    audio: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6"/><rect x="17" y="14" width="4" height="6"/>',
+    night: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    wall: '<rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/>',
+    shot: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    sign: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+  };
+  var KEYS = [
+    { id: 'cinema', label: '影院', icon: 'cinema', on: false, toast: '影院模式' },
+    { id: 'audio', label: '仅听声', icon: 'audio', on: false, toast: '仅听声音省电' },
+    { id: 'night', label: '夜间', icon: 'night', on: true, toast: '夜间页面' },
+    { id: 'wall', label: '监控墙', icon: 'wall', on: false, toast: '监控墙' },
+    { id: 'shot', label: '截图', icon: 'shot', action: true, toast: '已保存纯净截图' },
+    { id: 'sign', label: '全签', icon: 'sign', action: true, toast: '开始今日全签' }
+  ];
+
+  /* ── 页面内容 ── */
+  var SECTIONS = [
+    {
+      id: 'clean', label: '清爽', title: '清爽', stat: '已开 5/6', statOn: true,
+      lead: '一键套用预设，或按需开关净化项。带「需刷新」的开关刷新后生效。',
+      html:
+        group('场景预设') + '<div class="rd-seg" style="margin-top:8px">' + ['纯净看播', '挂机省电', '房管主播'].map(function (t) { return ghost(t); }).join('') + '</div>'
+        + group('净化')
+        + sw('去掉广告位与活动背景', true) + sw('屏蔽全屏礼物特效与横幅') + sw('隐藏连麦 PK 与活动挂件') + sw('夜间页面', true)
+        + fold('弹幕与播放净化', '已开 5/6', true, sw('隐藏进场条', true) + sw('去掉弹幕底色', true) + sw('折叠 20 秒内重复弹幕', true), true)
+        + fold('下播与切标签', '默认', false, sw('下播关闭推荐跳转', true) + sw('切标签继续播放', true))
+    },
+    {
+      id: 'revenue', label: '流水', title: '流水', stat: '12-07', statOn: false,
+      lead: '电饭宝公开流水，按房间号读取，不带登录信息。',
+      html:
+        '<div class="rd-kpis">'
+        + '<div class="rd-kpi"><span>今日流水</span><b>¥3,570.4<span class="rd-delta">-16%</span></b><small>昨日 ¥4,242</small></div>'
+        + '<div class="rd-kpi"><span>本月流水</span><b>¥7.00万<span class="rd-delta">-17%</span></b><small>累计 ¥244.89万</small></div>'
+        + '<div class="rd-kpi"><span>今日送礼 / 弹幕</span><b>23 人</b><small>1,003 条 · 113 人</small></div>'
+        + '<div class="rd-kpi"><span>近 7 天合计</span><b>¥7.00万</b><small>峰值贵宾 223 · 4h23m</small></div>'
+        + '</div>'
+        + group('近 7 天')
+        + '<div class="rd-bars">' + [52, 61, 62, 60, 58, 100, 48].map(function (h, i) { return '<i class="' + (i === 6 ? 'is-cur' : '') + '" style="height:' + h + '%"></i>'; }).join('') + '</div>'
+        + '<div class="rd-bars-x"><span>12/01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span></div>'
+        + group('今日送礼 TOP 3')
+        + '<ul class="rd-rank">'
+        + '<li><span class="rd-no">#1</span><span>H****</span><span class="rd-amt">¥2,000.8</span><span class="rd-pct">56%</span></li>'
+        + '<li><span class="rd-no">#2</span><span>青****</span><span class="rd-amt">¥692</span><span class="rd-pct">19%</span></li>'
+        + '<li><span class="rd-no">#3</span><span>柒****</span><span class="rd-amt">¥223.1</span><span class="rd-pct">6%</span></li>'
+        + '</ul>'
+    },
+    {
+      id: 'play', label: '画面', title: '画面', stat: '1.00×', statOn: false,
+      lead: '常用播放、倍速与定时都在这里，切画质换流后自动保持。',
+      html:
+        '<div style="margin-top:14px">' + primary('截一张干净画面', 'Alt+S').replace('class="rd-btn is-primary"', 'class="rd-btn is-primary is-block"') + '</div>'
+        + group('进入时')
+        + sw('进入时选最高画质', true) + sw('进入时网页全屏') + sw('仅听声音（省电降耗）') + sw('影院，藏起周围模块')
+        + group('倍速')
+        + '<div class="rd-row"><span class="rd-num rd-amber">1.00×</span><span class="rd-meter">0.5× – 2.0×</span></div>'
+        + '<div style="margin:8px 0 4px">' + seg(['0.75×', '1.00×', '1.25×', '1.5×', '2.0×'], '1.00×', 'is-num') + '</div>'
+        + group('睡眠定时（倒计时或下播自动静音暂停）')
+        + '<div class="rd-seg" style="margin-top:8px">' + ['15分', '30分', '60分', '90分', '下播停'].map(function (t) { return ghost(t); }).join('') + '</div>'
+        + '<p class="rd-note">未开启睡眠定时</p>'
+        + fold('滤镜、放大与音效', '默认', false, group('滤镜') + '<div class="rd-seg" style="margin:8px 0 12px">' + ['原片', '鲜艳', '增强', '柔光'].map(function (t) { return ghost(t); }).join('') + '</div>' + sw('音量增益 100%–300%') + sw('低频轻压缩音效') + sw('阻止 P2P 上传'), true)
+    },
+    {
+      id: 'danmaku', label: '弹幕', title: '弹幕', stat: '已开 3/4', statOn: true,
+      lead: '常用显示与高能热度在上，右键弹幕列表可直接收藏或屏蔽。',
+      html:
+        group('显示')
+        + '<div class="rd-row"><span>字号</span><span class="rd-meter">16</span></div>'
+        + '<input type="range" min="12" max="28" value="16" style="width:100%;accent-color:#ffb224;margin:6px 0 8px">'
+        + sw('每条后放 +1', true) + sw('高亮主播 / 房管弹幕', true) + sw('把图片链接显示成图', true)
+        + group('近 10 分钟弹幕热度')
+        + '<div class="rd-row" style="border:0;min-height:30px"><span class="rd-meter">1分钟 4 条</span><span class="rd-note" style="margin:0">基线 3.2/20s · 峰值 4/20s</span></div>'
+        + '<div class="rd-spark" id="spark"></div>'
+        + fold('常用语与收藏库', '空', false, '<div class="rd-inline" style="margin-top:8px"><input class="rd-input" placeholder="输入常用弹幕…">' + ghost('+ 添加') + '</div>')
+        + fold('屏蔽词与高亮词', '未设置', false, '<textarea class="rd-input" style="height:76px;padding:8px 10px;margin-top:8px" placeholder="每行一个词，/正则/ 可用，@昵称 表示高亮"></textarea>')
+        + fold('发送与更多显示', '已开 3/4', true, sw('显示时间戳') + sw('发送后出现检查', true) + sw('60 秒去重', true) + sw('小尾巴', true))
+    },
+    {
+      id: 'windows', label: '小窗', title: '小窗', stat: '', statOn: false,
+      lead: '当前直播一键画中画；多路监控墙直连斗鱼流；下方单一入口自动识别平台。',
+      html:
+        '<div class="rd-inline" style="margin-top:14px">' + primary('当前直播画中画') + ghost('打开监控墙') + '</div>'
+        + group('监控墙分屏（点击直接展开）')
+        + '<div style="margin-top:8px">' + seg(['1+1', '1+3', '1+7', '2×2', '3×3', '4×4'], '2×2') + '</div>'
+        + '<p class="rd-note">空格子可点选开播关注或贴网址；开墙自动静音主画面，移入出声 / 点锁声，Esc 关闭。</p>'
+        + group('单开小窗 / 独立弹窗（自动识别斗鱼 / 虎牙 / B 站）')
+        + '<input class="rd-input" style="margin-top:8px" placeholder="填房间号或直播间完整网址，回车开小窗">'
+        + '<div class="rd-inline" style="margin-top:8px">' + primary('页内小窗') + ghost('浏览器弹窗') + '</div>'
+        + '<p class="rd-note">页内小窗可拖动和缩放；若目标站拒绝嵌入请改用「浏览器弹窗」。</p>'
+    },
+    {
+      id: 'interact', label: '互动', title: '互动', stat: '3 项在跑', statOn: true,
+      lead: '点背包道具 → 选数量 → 点送出，三步完成；自动回复 / 道谢 / 禁言按需展开。',
+      html:
+        '<div class="rd-row" style="border:0;margin-top:8px"><span class="rd-note" style="margin:0">从背包选择免费道具</span><button type="button" class="rd-btn" style="height:26px;font-size:12px">刷新背包</button></div>'
+        + '<div class="rd-seg" style="margin-top:6px"><button type="button" aria-pressed="true">荧光棒 ×18 <span style="color:#ff4d3a;font-size:11px">临期</span></button>' + ghost('弱鸡 ×6') + ghost('赞 ×12') + '</div>'
+        + group('送礼数量（上限 200）')
+        + '<div style="margin-top:8px">' + seg(['×1', '×10', '×50', '×100'], '×1', 'is-num') + '</div>'
+        + '<div class="rd-inline" style="margin-top:8px"><input class="rd-input is-num" value="1">' + primary('送出').replace('class="rd-btn is-primary"', 'class="rd-btn is-primary is-block"').replace('is-block"', 'is-block" style="flex:1 1 0"') + '</div>'
+        + fold('礼物来源、手动 ID 与间隔', '房间礼物 #20000 · 300ms', true, '<div class="rd-inline" style="margin-top:8px"><input class="rd-input" value="20000"><input class="rd-input is-num" value="300ms"></div>')
+        + fold('关键词自动回复', '关闭', false, '<textarea class="rd-input" style="height:76px;padding:8px 10px;margin-top:8px" placeholder="每行一条：关键词=回复内容"></textarea>')
+        + fold('送礼自动道谢', '关闭', false, '<input class="rd-input" style="margin-top:8px" value="感谢 {name} 送出的礼物">')
+        + fold('房管关键词禁言', '关闭', false, '<input class="rd-input" style="margin-top:8px" placeholder="每行一个关键词">')
+        + fold('一键高能弹幕卡', '未读取', false, '<p class="rd-note">用掉背包全部高能弹幕卡并提交审核，不自动确认发送。</p>')
+        + fold('房间最近弹幕', '4 条', false, '<p class="rd-note">阿宁：这画质可以<br>老周：666 这波操作拉满</p>')
+    },
+    {
+      id: 'games', label: '游戏', title: '游戏', stat: '钓鱼运行中', statOn: true,
+      lead: '钓鱼、宝宝骑士、合成大西瓜与保卫鱼娘统一启停，运行状态会同步到 PRO 指示灯。',
+      html:
+        '<div style="margin-top:14px">' + seg(['钓鱼', '骑士', '西瓜', '鱼娘'], '钓鱼') + '</div>'
+        + '<div style="margin-top:10px">' + primary('停止钓鱼').replace('class="rd-btn is-primary"', 'class="rd-btn is-primary is-block"') + '</div>'
+        + group('时段')
+        + '<select class="rd-select" style="margin-top:8px"><option>全天</option><option>仅大赛时段</option></select>'
+        + '<div style="margin-top:6px">' + sw('进入新直播间自动继续钓鱼') + '</div>'
+    },
+    {
+      id: 'bet', label: 'BET', title: 'BET', stat: '30s 刷新', statOn: false,
+      lead: '抵达记录 · 北京时间',
+      html:
+        '<div style="margin-top:14px">' + seg(['宝宝巴士', '星穹航线'], '宝宝巴士') + '</div>'
+        + '<div class="rd-row" style="margin-top:10px"><span class="rd-amber" style="font-size:12.5px">电饭宝原页 ↗</span><button type="button" class="rd-btn" style="height:26px;font-size:12px">刷新</button></div>'
+        + '<div class="rd-latest"><span>最新</span><b>12</b><span>宝宝巴士</span><time>21:14:07</time></div>'
+        + group('最近 10 局')
+        + '<ul class="rd-rank" style="margin-top:4px">'
+        + ['21:14 12', '21:12 7', '21:10 3', '21:08 12', '21:06 9'].map(function (t) { var p = t.split(' '); return '<li style="grid-template-columns:1fr auto"><span class="rd-num" style="color:#7a928a">' + p[0] + '</span><span class="rd-amt">' + p[1] + '</span></li>'; }).join('')
+        + '</ul>'
+        + group('近 1,000 局未出局数')
+        + '<table class="rd-table"><tr><th>号码</th><th>次数</th><th>频率</th></tr><tr><td>1</td><td>31</td><td>3.1%</td></tr><tr><td>2</td><td>27</td><td>2.7%</td></tr><tr><td>3</td><td>24</td><td>2.4%</td></tr></table>'
+    },
+    {
+      id: 'tasks', label: '签到', title: '签到', stat: '待命', statOn: false,
+      lead: '严格手动点击触发，不挂后台轮询。日常只需点下方一键全签与续牌。',
+      html:
+        '<div style="margin-top:14px"><button type="button" class="rd-btn is-primary is-block is-hero"><b>今日一键全签</b><span>开播关注 · 鱼吧 · 客户端 · 等级奖励</span></button></div>'
+        + '<div class="rd-row" style="margin-top:10px"><span class="rd-note" style="margin:0">背包荧光棒与临期提醒</span><button type="button" class="rd-btn" style="height:26px;font-size:12px">刷新</button></div>'
+        + '<div class="rd-card">荧光棒：<b>18</b> 根<br><span style="color:#ff4d3a">24 小时内临期：荧光棒 ×18</span></div>'
+        + group('粉丝牌批量续牌（每牌送几根，0 为均分）')
+        + '<div style="margin-top:8px">' + seg(['均分', '×1', '×5', '×10'], '×1', 'is-num') + '</div>'
+        + '<div class="rd-inline" style="margin-top:8px"><input class="rd-input is-num" value="1">' + primary('批量续牌').replace('class="rd-btn is-primary"', 'class="rd-btn is-primary is-block"').replace('is-block"', 'is-block" style="flex:1 1 0"') + '</div>'
+        + fold('单项手动签到', '5 项', false, sw('开播关注') + sw('鱼吧签到') + sw('客户端签到') + sw('等级奖励'))
+        + fold('执行日志', '暂无', false, '<p class="rd-note">还没有执行记录。</p>')
+    },
+    {
+      id: 'about', label: '关于', title: '关于', stat: 'v1.2.0', statOn: false,
+      lead: '快捷键、配置备份与隐私边界说明。',
+      html:
+        '<div class="rd-brand-card"><svg viewBox="0 0 64 64" width="38" height="38" fill="none" aria-hidden="true"><defs><linearGradient id="b-bg" x1="6" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#173b46"/><stop offset="55%" stop-color="#0b1f27"/><stop offset="100%" stop-color="#061015"/></linearGradient><linearGradient id="b-u" x1="23" y1="16" x2="54" y2="33" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ffe785"/><stop offset="55%" stop-color="#ffb224"/><stop offset="100%" stop-color="#ff8a18"/></linearGradient><linearGradient id="b-l" x1="23" y1="32" x2="54" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff9914"/><stop offset="100%" stop-color="#df4d12"/></linearGradient><linearGradient id="b-t" x1="11" y1="18" x2="23" y2="46" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f7fcfa"/><stop offset="100%" stop-color="#84d2c4"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="url(#b-bg)" stroke="#2f616b" stroke-width="1.5"/><path d="M11.6 19.6C10.9 18.4 12.1 17 13.4 17.7C17.8 20.1 21.1 24.7 22.8 30.6C23.1 31.5 23.1 32.5 22.8 33.4C21.1 39.3 17.8 43.9 13.4 46.3C12.1 47 10.9 45.6 11.6 44.4L16.7 34.7C17.6 33 17.6 31 16.7 29.3L11.6 19.6Z" fill="url(#b-t)"/><path d="M24.2 31.8H54.4C54.2 32.9 53.7 33.9 52.8 34.6C46.5 39.9 38.8 44.3 30.8 46.8C29.4 47.2 28.2 45.8 28.8 44.4L30.4 41C26.7 39.2 24.5 35.9 24.2 31.8Z" fill="url(#b-l)"/><path d="M24.2 32.2C24.7 24.3 29.1 18.4 35.8 15.6C37.1 15 38.4 16.4 37.8 17.7L36.8 20C43.1 21.8 48.6 25.4 53.1 29.8C54.3 31 54.6 31.7 54.4 32.2H24.2Z" fill="url(#b-u)"/><circle cx="42.6" cy="29.1" r="2.5" fill="#07151b"/><circle cx="43.5" cy="28.3" r="0.9" fill="#fffef7"/></svg><div><strong>DouyuPro</strong><span>@ZUOAJ · <a href="#">douyu.daosilin.com</a></span></div></div>'
+        + '<div style="margin-top:6px">' + sw('启用全局快捷键（输入框内自动忽略）', true) + '</div>'
+        + '<div class="rd-keys-grid">'
+        + ['Alt+P 开关面板', 'Alt+B 老板键遮罩', 'Alt+M 主画面静音', 'Alt+C 影院模式', 'Alt+S 纯净截图', 'Esc 关墙 / 关面板'].map(function (t) { var p = t.split(' '); return '<div><kbd>' + p[0] + '</kbd><span>' + p.slice(1).join(' ') + '</span></div>'; }).join('')
+        + '</div>'
+        + group('配置管理')
+        + '<div class="rd-seg is-grid" style="margin-top:8px">' + ['导出 JSON', '导入 JSON', '重置按钮位置', '恢复默认'].map(ghost).join('') + '</div>'
+        + fold('隐私边界与版本说明', 'MIT', false, '<p class="rd-note">只在你自己的浏览器里跑，不向第三方上报账号数据，也不引入外部字体。<br>明确不做：弹幕刷屏、抢红包 / 寻宝、直播录制下载、后台静默轮询签到。</p>')
+    }
+  ];
+
+  /* ── 渲染 ── */
+  var desk = $('#desk'), rail = $('#rail'), main = $('#main'), keysEl = $('#keys');
+
+  keysEl.innerHTML = KEYS.map(function (k) {
+    return '<button type="button" class="rd-key' + (k.action ? ' is-action' : '') + '" data-key="' + k.id + '"' + (k.action ? '' : ' aria-pressed="' + k.on + '"') + ' title="' + k.label + '">'
+      + '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[k.icon] + '</svg><span>' + k.label + '</span></button>';
+  }).join('');
+
+  rail.innerHTML = SECTIONS.map(function (s, i) {
+    return '<button type="button" role="tab" data-tab="' + s.id + '" aria-selected="' + (i === 0) + '"' + (s.statOn ? ' class="is-live"' : '') + '>' + s.label + '</button>';
+  }).join('');
+
+  main.innerHTML = SECTIONS.map(function (s, i) {
+    return '<section class="rd-page' + (i === 0 ? ' is-on' : '') + '" data-page="' + s.id + '" role="tabpanel">'
+      + '<div class="rd-sec-head"><h2>' + s.title + '</h2>' + (s.stat ? '<span class="rd-sec-stat' + (s.statOn ? ' is-on' : '') + '">' + s.stat + '</span>' : '') + '</div>'
+      + '<p class="rd-lead">' + s.lead + '</p>' + s.html + '</section>';
+  }).join('') + '<div class="rd-fade" aria-hidden="true"></div>';
+
+  /* 热度图：30 根柱 + 基线 + 底线 */
+  var data = [2, 3, 2, 4, 3, 2, 3, 4, 2, 3, 3, 2, 4, 3, 2, 3, 5, 4, 3, 2, 3, 4, 3, 2, 3, 4, 3, 2, 3, 4];
+  var max = 6, h = 44, bw = 8, gap = 2;
+  var bars = data.map(function (v, i) {
+    var bh = Math.max(2, Math.round(v / max * (h - 6)));
+    var fill = v >= 5 ? '#ffb224' : (i === 29 ? '#b4c6bf' : '#2b5360');
+    return '<rect x="' + i * (bw + gap) + '" y="' + (h - bh) + '" width="' + bw + '" height="' + bh + '" fill="' + fill + '"/>';
+  }).join('');
+  var baseY = Math.round(h - 3.2 / max * (h - 6));
+  $('#spark').innerHTML = '<svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true">' + bars
+    + '<line x1="0" y1="' + baseY + '" x2="300" y2="' + baseY + '" stroke="#7a928a" stroke-dasharray="3 3" stroke-width="1" opacity="0.6"/>'
+    + '<line x1="0" y1="43.5" x2="300" y2="43.5" stroke="#1b3540" stroke-width="1"/></svg>';
+
+  /* ── 交互 ── */
+  function toast(text, kind) {
+    var host = $('#toasts');
+    var el = document.createElement('div');
+    el.className = 'rd-toast rd-toast--' + (kind || 'info');
+    el.innerHTML = '<button type="button" aria-label="关闭">×</button>';
+    el.appendChild(document.createTextNode(text));
+    el.querySelector('button').addEventListener('click', function () { el.remove(); });
+    host.appendChild(el);
+    while (host.children.length > 4) host.firstElementChild.remove();
+    setTimeout(function () { el.classList.add('is-out'); setTimeout(function () { el.remove(); }, 240); }, 3200);
+  }
+
+  function showTab(id) {
+    rail.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === id); });
+    main.querySelectorAll('[data-page]').forEach(function (p) { p.classList.toggle('is-on', p.getAttribute('data-page') === id); });
+    main.scrollTop = 0;
+  }
+
+  desk.addEventListener('click', function (e) {
+    var tab = e.target.closest('.rd-rail [data-tab]');
+    if (tab) { showTab(tab.getAttribute('data-tab')); return; }
+
+    var key = e.target.closest('.rd-key');
+    if (key) {
+      var k = KEYS.find(function (x) { return x.id === key.getAttribute('data-key'); });
+      if (k.action) { toast(k.toast, 'success'); return; }
+      var on = key.getAttribute('aria-pressed') !== 'true';
+      key.setAttribute('aria-pressed', on);
+      toast(k.toast + (on ? '已开启' : '已关闭'), 'info');
+      return;
+    }
+
+    var segBtn = e.target.closest('.rd-seg button[aria-pressed]');
+    if (segBtn) {
+      var box = segBtn.parentElement;
+      if (box.querySelector('[aria-pressed]')) {
+        box.querySelectorAll('button[aria-pressed]').forEach(function (b) { b.setAttribute('aria-pressed', b === segBtn); });
+      }
+      return;
+    }
+
+    if (e.target.closest('.rd-x')) { toggleDesk(false); return; }
+
+    var btn = e.target.closest('.rd-btn');
+    if (btn) toast(btn.textContent.replace(/\s+/g, ' ').trim(), btn.classList.contains('is-primary') ? 'success' : 'info');
+  });
+
+  desk.addEventListener('change', function (e) {
+    if (e.target.classList.contains('rd-sw')) {
+      var label = e.target.closest('.rd-row').querySelector('span').firstChild.textContent;
+      toast(label + (e.target.checked ? '已开启' : '已关闭'), 'info');
+    }
+  });
+
+  function toggleDesk(open) {
+    desk.style.display = open ? '' : 'none';
+    $('#chip').setAttribute('aria-expanded', open);
+  }
+  $('#chip').addEventListener('click', function () { toggleDesk(desk.style.display === 'none'); });
+
+  document.querySelectorAll('[data-bg]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var light = b.getAttribute('data-bg') === 'light';
+      $('#room').classList.toggle('is-light', light);
+      document.querySelectorAll('[data-bg]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    });
+  });
+  document.querySelectorAll('[data-state]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var air = b.getAttribute('data-state') === 'air';
+      $('#led').classList.toggle('is-air', air);
+      $('#led2').classList.toggle('is-air', air);
+      $('#statusText').textContent = air ? '运行中 · 钓鱼' : '待机';
+      document.querySelectorAll('[data-state]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    });
+  });
+})();
+</script>
+</body>
+</html>

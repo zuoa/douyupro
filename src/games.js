@@ -198,28 +198,21 @@ function dyproGameBusy(id) {
 }
 
 const DYPRO_MELON_SKIN = [
-  "#bigwm-wrap{background:transparent !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;max-height:none;color:#e7f0ea;font:440 13px/1.45 'Familjen Grotesk','PingFang SC','Noto Sans SC',sans-serif}",
-  "#bigwm-bar{display:none}",
-  "#bigwm-run{display:none !important}",
-  "#bigwm-meta,#bigwm-summary,#bigwm-quick,#bigwm-actions,#bigwm-detail{background:transparent;border-color:#2a4a52}",
-  "#bigwm-meta,#bigwm-summary,#bigwm-quick{height:auto;padding-left:0;padding-right:0}",
-  "#bigwm-phase,#bigwm-version,.bigwm-alert,.bigwm-warn,#bigwm-logs,.bigwm-k,#bigwm-queue-label,.bigwm-value{color:#d7c4a1;font-family:'IBM Plex Mono',ui-monospace,monospace}",
-  "#bigwm-phase.danger,.bigwm-alert.show{background:transparent;color:#ffb020;border:0}",
-  "label{color:#e7f0ea}",
-  "button{border:1px solid #2f555c;border-radius:0 !important;background:#17343c;color:#e7f0ea;font:560 13px/1 'Familjen Grotesk','PingFang SC',sans-serif}",
-  "button:hover{background:#234852}",
-  "#bigwm-run{background:#ffb020;border-color:#ffb020;color:#10242b}",
-  "#bigwm-run.on{background:#17343c;border-color:#ffb020;color:#ffb020}",
-  "input[type='checkbox'],input[type='range']{accent-color:#ffb020}",
-  "input[type='number']{border:1px solid #2f555c;border-radius:0 !important;background:#17343c;color:#f3f6f2;font:440 13px/1.4 'Familjen Grotesk','PingFang SC',sans-serif}",
-  "button:focus-visible,input:focus-visible{outline-color:#ffb020}",
-  ".bigwm-dot.cur{outline-color:#ffb020}",
-  "#bigwm-detail{border-top:1px solid #2a4a52;padding-left:0;padding-right:0}",
-  "#bigwm-actions{height:auto;margin-top:8px;padding:8px 0 0;border-top:1px solid #2a4a52}",
-  "#bigwm-detail,#bigwm-logs,#bigwm-v-score,.bigwm-dots{scrollbar-width:thin;scrollbar-color:#2a4a52 transparent}",
-  "#bigwm-detail::-webkit-scrollbar,#bigwm-logs::-webkit-scrollbar,#bigwm-v-score::-webkit-scrollbar,.bigwm-dots::-webkit-scrollbar{width:8px;height:8px}",
-  "#bigwm-detail::-webkit-scrollbar-track,#bigwm-logs::-webkit-scrollbar-track,#bigwm-v-score::-webkit-scrollbar-track,.bigwm-dots::-webkit-scrollbar-track{background:transparent}",
-  "#bigwm-detail::-webkit-scrollbar-thumb,#bigwm-logs::-webkit-scrollbar-thumb,#bigwm-v-score::-webkit-scrollbar-thumb,.bigwm-dots::-webkit-scrollbar-thumb{background:#2a4a52}"
+  "#bigwm-wrap{background:transparent !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;max-height:none;color:var(--dypro-ink);font:400 13px/1.45 var(--dypro-cn)}",
+  "#bigwm-bar,#bigwm-run{display:none !important}",
+  "#bigwm-meta,#bigwm-summary,#bigwm-quick,#bigwm-actions,#bigwm-detail{background:transparent;border-color:var(--dypro-hair)}",
+  "#bigwm-meta,#bigwm-summary,#bigwm-quick{height:auto;padding-inline:0}",
+  "#bigwm-phase,#bigwm-version,.bigwm-alert,.bigwm-warn,#bigwm-logs,.bigwm-k,#bigwm-queue-label,.bigwm-value{color:var(--dypro-ink2);font-family:var(--dypro-mono)}",
+  "#bigwm-phase.danger,.bigwm-alert.show{background:transparent;color:var(--dypro-tally);border:0}",
+  "label{color:var(--dypro-ink)}",
+  "button,input[type='number']{border:1px solid var(--dypro-edge);border-radius:0 !important;background:var(--dypro-p2);color:var(--dypro-ink);font:500 13px/1.4 var(--dypro-cn)}",
+  "button:hover{background:var(--dypro-p3)}",
+  "input[type='checkbox'],input[type='range']{accent-color:var(--dypro-tally)}",
+  "input[type='number']{font-family:var(--dypro-mono)}",
+  "button:focus-visible,input:focus-visible,.bigwm-dot.cur{outline-color:var(--dypro-tally)}",
+  "#bigwm-detail{border-top:1px solid var(--dypro-hair);padding-inline:0}",
+  "#bigwm-actions{height:auto;margin-top:8px;padding:8px 0 0;border-top:1px solid var(--dypro-hair)}",
+  "#bigwm-detail,#bigwm-logs,#bigwm-v-score,.bigwm-dots{scrollbar-width:thin;scrollbar-color:var(--dypro-edge) transparent}"
 ].join("\n");
 
 function dyproDressGame(id) {

@@ -14,7 +14,7 @@ dyproSection({
     '<div><kbd>Alt+S</kbd><span>纯净截图</span></div>',
     '<div><kbd>Esc</kbd><span>关墙/关面板</span></div>',
     "</div>",
-    '<div class="dypro-field">配置管理<div class="dypro-seg"><button type="button" data-cfg-export>导出 JSON</button><button type="button" data-cfg-import>导入 JSON</button><button type="button" data-cfg-chip>重置按钮位置</button><button type="button" data-cfg-reset>恢复默认</button></div><input type="file" accept=".json,application/json" data-cfg-file hidden></div>',
+    '<div class="dypro-field">配置管理<div class="dypro-seg dypro-grid-2"><button type="button" data-cfg-export>导出 JSON</button><button type="button" data-cfg-import>导入 JSON</button><button type="button" data-cfg-chip>重置按钮位置</button><button type="button" data-cfg-reset>恢复默认</button></div><input type="file" accept=".json,application/json" data-cfg-file hidden></div>',
     dyproFold("about-info", "隐私边界与版本说明", [
       '<div class="dypro-about">',
       "<p>只在你自己的浏览器里跑，不向第三方上报账号数据，也不引入外部字体；悬停 PRO 或打开「流水」页签时仅按房间号读取 13.xiebin.best 公开流水统计。</p>",

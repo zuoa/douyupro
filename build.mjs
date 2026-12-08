@@ -21,6 +21,7 @@ const order = [
 ];
 
 const meta = fs.readFileSync(path.join(root, "src/meta.js"), "utf8").trim();
+const version = (meta.match(/@version\s+(\S+)/) || [, "1.0.0"])[1];
 const css = fs.readFileSync(path.join(root, "src/ui/theme.css"), "utf8");
 const mpegts = fs.readFileSync(path.join(root, "vendor/mpegts.min.js"), "utf8").replace(/\n?\/\/# sourceMappingURL=\S+\s*$/, "");
 const gameRoot = path.join(root, "vendor/games");
@@ -36,6 +37,7 @@ Object.keys(gameFiles).forEach((id) => {
 });
 const body = order.map((file) => fs.readFileSync(path.join(root, file), "utf8")).join("\n");
 const out = meta
+  + "\nconst DYPRO_VERSION = " + JSON.stringify(version) + ";"
   + "\nconst DYPRO_CSS = " + JSON.stringify(css) + ";"
   + "\nconst DYPRO_MPEGTS = " + JSON.stringify(mpegts) + ";"
   + "\nconst DYPRO_GAMES = " + JSON.stringify(games) + ";\n"
@@ -47,7 +49,6 @@ fs.writeFileSync(outPath, out);
 
 const siteDir = path.join(root, "site");
 if (fs.existsSync(siteDir)) {
-  const version = (meta.match(/@version\s+(\S+)/) || [, "1.0.0"])[1];
   const author = (meta.match(/@author\s+(\S+)/) || [, "ZUOAJ"])[1];
   const bytes = Buffer.byteLength(out, "utf8");
   const sizeText = Math.round(bytes / 1024) + " KB";

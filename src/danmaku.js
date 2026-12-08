@@ -56,14 +56,17 @@ function dyproRenderSparkline(page) {
     const y = h - bh;
     const isCur = idx === 29;
     const hot = stats.baseline > 0 && val >= stats.threshold;
-    const fill = hot ? "#ffb020" : (isCur ? "#d7c4a1" : (val > 0 ? "#2f555c" : "#17343c"));
-    return '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + bh + '" fill="' + fill + '"/>';
+    const fill = hot ? "--dypro-tally" : (isCur ? "--dypro-ink2" : (val > 0 ? "--dypro-data" : "--dypro-hair"));
+    return '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + bh + '" fill="var(' + fill + ')"/>';
   }).join("");
   const baseY = stats.baseline > 0 ? Math.max(2, Math.min(h - 2, Math.round(h - (stats.baseline / maxVal) * (h - 4)))) : -1;
   const baseLine = baseY >= 0
-    ? '<line x1="0" y1="' + baseY + '" x2="300" y2="' + baseY + '" stroke="#8aa399" stroke-dasharray="3 3" stroke-width="1" opacity="0.65"/>'
+    ? '<line x1="0" y1="' + baseY + '" x2="300" y2="' + baseY + '" stroke="var(--dypro-ink3)" stroke-dasharray="3 3" stroke-width="1" opacity="0.65"/>'
     : "";
-  host.innerHTML = '<svg viewBox="0 0 300 40" width="100%" height="40" preserveAspectRatio="none" aria-hidden="true">' + bars + baseLine + "</svg>";
+  const floor = '<line x1="0" y1="39.5" x2="300" y2="39.5" stroke="var(--dypro-hair)" stroke-width="1"/>';
+  host.innerHTML = '<svg viewBox="0 0 300 40" width="100%" height="40" preserveAspectRatio="none" aria-hidden="true">' + bars + baseLine + floor + "</svg>";
+  const hasData = stats.buckets.some((val) => val > 0);
+  host.classList.toggle("is-empty", !hasData);
   if (meta) {
     const baseText = stats.baseline > 0 ? stats.baseline.toFixed(1) : "--";
     meta.textContent = "基线 " + baseText + "/20s · 峰值 " + Math.max(0, ...stats.buckets) + "/20s" + (stats.isSpike ? " · 高能中" : "");
