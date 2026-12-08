@@ -5,6 +5,162 @@ let dyproMemoryTimer = 0;
 const dyproThankAt = new Map();
 const dyproMuteHits = new Map();
 
+const DYPRO_HEB_API = "https://www.douyu.com/japi/revenuenc/web/voiceDanmu/play/";
+const DYPRO_HEB_CONFIG = "https://webconf.douyucdn.cn/resource/common/voice_danmu_w.json";
+// webconf 拉不到时的兜底档位，price 的单位是鱼翅 ×100
+const DYPRO_HEB_TIERS = [
+  { price: 1000, wordsLimit: 20, voiceTypes: [] },
+  { price: 3000, wordsLimit: 30, voiceTypes: [{ key: 1 }] },
+  { price: 5000, wordsLimit: 50, voiceTypes: [{ key: 1 }] },
+  { price: 10000, wordsLimit: 60, voiceTypes: [{ key: 1 }] },
+  { price: 50000, wordsLimit: 100, voiceTypes: [{ key: 1 }] },
+  { price: 100000, wordsLimit: 150, voiceTypes: [{ key: 1 }] }
+];
+let dyproHebBusy = false;
+
+function dyproHebFish(value) {
+  return String(Math.round(Number(value)) / 100);
+}
+
+function dyproHebPost(path, params) {
+  const body = Object.keys(params).map((key) => {
+    const value = params[key];
+    return encodeURIComponent(key) + "=" + encodeURIComponent(value == null ? "" : value);
+  }).join("&") + "&ctn=" + encodeURIComponent(dyproCcn());
+  return dyproForm(DYPRO_HEB_API + path, body);
+}
+
+async function dyproHebTiers() {
+  try {
+    const res = await fetch(DYPRO_HEB_CONFIG, { credentials: "omit" });
+    const raw = await res.text();
+    const open = raw.indexOf("(");
+    const close = raw.lastIndexOf(")");
+    const json = JSON.parse(open >= 0 && close > open ? raw.slice(open + 1, close) : raw);
+    const list = json && json.data && json.data.priceList;
+    if (Array.isArray(list) && list.length) return list;
+  } catch (err) {
+    /* 用兜底档位 */
+  }
+  return DYPRO_HEB_TIERS;
+}
+
+// 上一条还在平台审核 (auditStatus 0) 或主播审核 (acceptStatus 2) 时，不能再提交新的
+function dyproHebPending(lastOrder) {
+  if (!lastOrder || lastOrder.userCancel) return false;
+  return Number(lastOrder.auditStatus) === 0 || Number(lastOrder.acceptStatus) === 2;
+}
+
+// 和官方 H5 同一套算法：选一个能覆盖全部卡片的最低档，档位价减去卡片抵扣就是另付的鱼翅
+function dyproHebPlan(panel, tiers) {
+  const prop = (panel && panel.danmuPropInfo) || {};
+  const count = Number(prop.availableNum) || 0;
+  const unit = Number(prop.propPrice) || 0;
+  if (Number(prop.freezeNum) > 0) throw new Error("有高能弹幕正在确认发送，卡片暂时冻结，等它结束再试");
+  if (count < 1) throw new Error("背包里没有可用的高能弹幕卡");
+  if (unit < 1) throw new Error("没读到卡片单价，先在斗鱼高能弹幕页面用过一次再试");
+  const sorted = tiers.slice().sort((a, b) => Number(a.price) - Number(b.price));
+  const tier = sorted.find((item) => Math.floor(Number(item.price) / unit) >= count);
+  if (!tier) {
+    throw new Error(count + " 张卡共 " + dyproHebFish(count * unit) + " 鱼翅，超过最高档 " + dyproHebFish(sorted[sorted.length - 1].price) + " 鱼翅，一次提交用不完");
+  }
+  const voice = tier.voiceTypes && tier.voiceTypes[0] ? Number(tier.voiceTypes[0].key) || 0 : 0;
+  return { count, unit, tier, price: Number(tier.price) - count * unit, voice, wordsLimit: Number(tier.wordsLimit) || 0 };
+}
+
+async function dyproHebCount(page) {
+  if (dyproPreview() || !dyproIsLoggedIn()) return;
+  const rid = dyproRoomId();
+  if (!/^\d+$/.test(rid)) return;
+  try {
+    const ret = await dyproHebPost("panel", { rid });
+    const prop = ret && ret.data && ret.data.danmuPropInfo;
+    if (!prop) return;
+    const count = Number(prop.availableNum) || 0;
+    dyproSetFoldMeta(page, "interact-heb", count ? "有 " + count + " 张" : "没有卡", count > 0);
+  } catch (err) {
+    /* 读不到就不显示 */
+  }
+}
+
+async function dyproUseHypeCards(page) {
+  if (dyproHebBusy) return;
+  const log = page.querySelector("[data-heb-log]");
+  const button = page.querySelector("[data-heb]");
+  const say = (text) => {
+    if (log) log.textContent = text;
+  };
+  if (dyproPreview()) {
+    dyproToast("预览不会实际提交");
+    return;
+  }
+  if (!dyproIsLoggedIn()) {
+    dyproToast("请先登录斗鱼", "warning");
+    return;
+  }
+  const rid = dyproRoomId();
+  if (!/^\d+$/.test(rid)) {
+    dyproToast("没读到房间号", "warning");
+    return;
+  }
+  const content = String(dyproLoad().interact.hypeText || "").trim();
+  if (!content.replace(/\[\S+?\]/g, "").length) {
+    dyproToast("先填要提交审核的内容", "warning");
+    return;
+  }
+  dyproHebBusy = true;
+  if (button) button.disabled = true;
+  try {
+    say("正在读取卡片…");
+    const panelRet = await dyproHebPost("panel", { rid });
+    if (!panelRet || Number(panelRet.error) !== 0) {
+      throw new Error((panelRet && (panelRet.msg || panelRet.message)) || "读取高能弹幕面板失败");
+    }
+    const data = panelRet.data || {};
+    if (dyproHebPending(data.lastOrder)) throw new Error("上一条高能弹幕还在审核中，等它结束后再提交");
+    const plan = dyproHebPlan(data, await dyproHebTiers());
+    if (plan.wordsLimit && content.length > plan.wordsLimit) {
+      throw new Error("这一档最多 " + plan.wordsLimit + " 个字，现在 " + content.length + " 个");
+    }
+    const pay = plan.price > 0 ? "，另付 " + dyproHebFish(plan.price) + " 鱼翅" : "，不用另付鱼翅";
+    const sure = window.confirm("将用掉全部 " + plan.count + " 张高能弹幕卡（" + dyproHebFish(plan.tier.price) + " 鱼翅档" + pay + "），内容「" + content + "」提交审核，之后不会自动确认发送。确定？");
+    if (!sure) {
+      say("已取消，没有提交");
+      return;
+    }
+    say("正在提交审核…");
+    const last = data.lastOrder && !data.lastOrder.userCancel ? data.lastOrder : null;
+    const submitRet = await dyproHebPost("submit", {
+      rid,
+      price: plan.price,
+      content,
+      timbreType: plan.voice,
+      lastVoiceRecordId: last && Number(last.auditStatus) === 1 && Number(last.acceptStatus) === 1 ? last.voiceRecordId : "",
+      propNum: plan.count
+    });
+    if (!submitRet || Number(submitRet.error) !== 0) {
+      const code = Number(submitRet && submitRet.error);
+      const msg = (submitRet && (submitRet.msg || submitRet.message)) || "提交失败";
+      if (code === 8007) throw new Error("内容连续多次没通过审核，请 5 分钟后再试");
+      throw new Error(code === 9002 ? "请先登录斗鱼" : msg);
+    }
+    const order = submitRet.data && submitRet.data.order;
+    const done = order
+      ? "已用掉 " + plan.count + " 张高能弹幕卡，等待审核"
+      : "已用掉 " + plan.count + " 张高能弹幕卡，主播已接收";
+    say(done);
+    dyproToast(done, "success");
+    dyproSetFoldMeta(page, "interact-heb", "已用 " + plan.count + " 张", true);
+  } catch (err) {
+    const msg = err.message || "提交失败";
+    say(msg);
+    dyproToast(msg, "warning");
+  } finally {
+    dyproHebBusy = false;
+    if (button) button.disabled = false;
+  }
+}
+
 function dyproLines(text) {
   return String(text || "").split("\n").map((line) => line.trim()).filter(Boolean);
 }
@@ -223,12 +379,18 @@ dyproSection({
       '<label class="dypro-field">禁言词，一行一个<textarea data-key="muteWords" rows="2"></textarea></label>',
       '<div class="dypro-inline"><label>命中次数 <input data-key="muteHits" type="number" min="1" max="20" value="3"></label><label>禁言时长 <select data-key="muteMinutes"><option value="1">1 分钟</option><option value="10">10 分钟</option><option value="30">30 分钟</option><option value="60">60 分钟</option><option value="1440">1 天 (1440 分)</option></select></label></div>'
     ].join("")),
+    dyproFold("interact-heb", "一键续高能弹幕卡", [
+      '<label class="dypro-field">提交审核的内容<input data-key="hypeText" type="text" maxlength="150" placeholder="例如 666"></label>',
+      '<div class="dypro-inline"><button class="dypro-go" type="button" data-heb>一键使用全部卡片</button></div>',
+      '<p class="dypro-note" data-heb-log>点一下就用掉背包里全部高能弹幕卡并提交审核，之后不再确认发送。</p>'
+    ].join(""), { meta: "未读取" }),
     dyproFold("interact-memory", "房间最近弹幕", '<ul class="dypro-list" data-memory></ul>')
   ].join(""),
   onShow(page) {
     if (!page.dataset.bagLoaded) {
       page.dataset.bagLoaded = "1";
       dyproLoadInteractBackpack(page, false);
+      dyproHebCount(page);
     }
   },
   sync(page) {
@@ -294,6 +456,9 @@ dyproSection({
     });
     page.querySelector("[data-gift-stop]").addEventListener("click", () => {
       dyproGiftAbort = true;
+    });
+    page.querySelector("[data-heb]").addEventListener("click", () => {
+      dyproUseHypeCards(page);
     });
     dyproSyncGiftSourceUI(page);
     dyproSyncInteractMeta(page);

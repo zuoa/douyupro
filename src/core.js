@@ -66,6 +66,7 @@ const DYPRO_DEFAULTS = {
     muteWords: "",
     muteHits: 3,
     muteMinutes: 10,
+    hypeText: "666",
     fishOn: false,
     fishAutoResume: false,
     fishMode: "all"
