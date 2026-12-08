@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         DouyuPro
 // @namespace    https://github.com/qianjiachun/douyuEx
-// @version      1.2.0
+// @version      1.2.1
 // @description  斗鱼观看增强：清爽页面、画质播放、弹幕与高能雷达、监控墙小窗、背包与互动、游戏挂机、一键签到与快捷键。基于 DouyuEx（MIT）精简。
 // @author       ZUOAJ
 // @homepage     https://douyu.daosilin.com

@@ -1448,6 +1448,67 @@ html.dypro-show-time .dypro-ts {
   margin-left: auto;
 }
 
+.dypro-bet-value {
+  margin: 14px 0;
+}
+
+.dypro-bet-value h3 {
+  margin: 0 0 3px;
+  color: var(--dypro-ink);
+  font: 650 15px/1.4 var(--dypro-cn);
+}
+
+.dypro-bet-value-scope,
+.dypro-bet-value-list p {
+  margin: 3px 0 0;
+  color: var(--dypro-ink2);
+  font: 400 12px/1.5 var(--dypro-cn);
+  font-variant-numeric: tabular-nums;
+}
+
+.dypro-bet-value-list {
+  margin: 7px 0 0;
+  padding: 0 8px 0 28px;
+  background: var(--dypro-p2);
+}
+
+.dypro-bet-value-list li {
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.dypro-bet-value-list li + li {
+  border-top: 1px solid var(--dypro-edge);
+}
+
+.dypro-bet-value-list li::marker {
+  color: var(--dypro-ink2);
+  font: 550 11px var(--dypro-mono);
+}
+
+.dypro-bet-value-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  color: var(--dypro-ink);
+  font: 560 13px/1.4 var(--dypro-cn);
+}
+
+.dypro-bet-star {
+  color: var(--dypro-ink2);
+  font: 500 11px/1.4 var(--dypro-mono);
+}
+
+.dypro-bet-overdue {
+  padding: 1px 5px;
+  border: 1px solid var(--dypro-tally-line);
+  border-radius: 3px;
+  color: var(--dypro-tally);
+  background: var(--dypro-tally-soft);
+  font-size: 11px;
+}
+
 .dypro-bet-history {
   margin: 0;
   padding: 0;
