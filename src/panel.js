@@ -7,6 +7,7 @@ const dyproLiveLabels = {
   fish: "钓鱼",
   knight: "宝宝骑士",
   melon: "合成大西瓜",
+  yuniang: "保卫鱼娘",
   task: "签到/续牌",
   sleep: "睡眠定时",
   default: "任务"
@@ -81,7 +82,7 @@ function dyproSyncRailDots() {
   const activeTabs = {
     play: dyproLiveSources.has("sleep") || !!state.play.audioOnly || !!state.play.cinema,
     interact: !!(state.interact.replyOn || state.interact.thanksOn || state.interact.muteOn),
-    games: dyproLiveSources.has("fish") || dyproLiveSources.has("knight") || dyproLiveSources.has("melon"),
+    games: dyproLiveSources.has("fish") || dyproLiveSources.has("knight") || dyproLiveSources.has("melon") || dyproLiveSources.has("yuniang"),
     tasks: dyproLiveSources.has("task")
   };
   desk.querySelectorAll(".dypro-rail [data-tab]").forEach((btn) => {

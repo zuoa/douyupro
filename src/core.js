@@ -174,6 +174,7 @@ function dyproGameKind() {
   const path = String(location.pathname || "") + String(location.search || "");
   if (/vibe-lab-act202608-game|magic-brother/.test(path)) return "baby-knight";
   if (/vibe-lab-act202607-game/.test(path)) return "big-watermelon";
+  if (/vibe-lab-act202606-game/.test(path)) return "feiyuniang";
   return "";
 }
 

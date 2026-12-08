@@ -174,8 +174,14 @@ function dyproGameRenderGuard(gameWindow) {
   return readPauseReason;
 }
 
+const dyproGameNames = {
+  "baby-knight": "宝宝骑士",
+  "big-watermelon": "合成大西瓜",
+  "feiyuniang": "保卫鱼娘"
+};
+
 function dyproGameName(id) {
-  return id === "baby-knight" ? "宝宝骑士" : "合成大西瓜";
+  return dyproGameNames[id] || "游戏";
 }
 
 function dyproGameSlot(id) {
@@ -187,6 +193,7 @@ function dyproGameBusy(id) {
   if (dyproGameHandles[id]) return false;
   if (id === "baby-knight" && page._pxBoot) return true;
   if (id === "big-watermelon" && page.__BIGWM_BOOTED__) return true;
+  if (id === "feiyuniang" && page.__dyplusFeiyuniang) return true;
   return false;
 }
 
@@ -245,6 +252,7 @@ function dyproRunGame(id, mode) {
   const page = dyproGamePage();
   if (id === "baby-knight" && page._pxBoot) return;
   if (id === "big-watermelon" && page.__BIGWM_BOOTED__) return;
+  if (id === "feiyuniang" && page.__dyplusFeiyuniang) return;
   const code = typeof DYPRO_GAMES === "object" ? DYPRO_GAMES[id] : "";
   if (!code) return;
   const panel = mode === "panel";
@@ -261,12 +269,16 @@ function dyproRunGame(id, mode) {
     register(handle) {
       if (panel) dyproGameHandles[id] = handle || {};
     },
-    report() {}
+    // 保卫鱼娘每拍上报一次状态，面板按钮和指示灯跟着它走。
+    report() {
+      if (id === "feiyuniang" && panel) dyproSyncYuniang();
+    }
   };
   // 在油猴沙箱里编译，再把 window 绑到页面。页面自己的 Function 会被斗鱼 CSP 拦住。
   const runner = new Function("window", "self", "globalThis", "__DYPLUS_HOST__", code);
   runner.call(page, page, page, page, host);
-  if (panel) {
+  // 保卫鱼娘自己按槽位切换嵌入样式，不需要额外换肤。
+  if (panel && id !== "feiyuniang") {
     dyproDressGame(id);
     dyproWatchGame(id);
   }
@@ -302,6 +314,11 @@ const DYPRO_POPUP = {
     frame: /vibe-lab-act202607-game/,
     names: ["合成大西瓜"],
     short: "大西瓜"
+  },
+  "feiyuniang": {
+    frame: /vibe-lab-act202606-game/,
+    names: ["保卫鱼娘", "肥渔娘"],
+    short: "鱼娘"
   }
 };
 
@@ -537,6 +554,64 @@ function dyproStopMelon(page) {
   dyproToast("西瓜已停下", "info");
 }
 
+function dyproYuniangHandle() {
+  const handle = dyproGameHandles["feiyuniang"];
+  return handle && typeof handle.setRun === "function" ? handle : null;
+}
+
+function dyproYuniangOn() {
+  const handle = dyproYuniangHandle();
+  return !!(handle && handle.getStatus().enabled);
+}
+
+function dyproSyncYuniang(page) {
+  const on = dyproYuniangOn();
+  const scope = page || document;
+  scope.querySelectorAll("[data-yuniang-toggle]").forEach((button) => {
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+    button.textContent = on ? "停止保卫鱼娘（运行中）" : "启动保卫鱼娘";
+  });
+  scope.querySelectorAll('[data-game-tab="feiyuniang"]').forEach((tab) => tab.classList.toggle("is-running", on));
+  dyproSetLive("yuniang", on);
+}
+
+function dyproYuniangOpened(opened) {
+  if (opened === "missing") dyproToast("没找到房间里的保卫鱼娘入口。辅助已经打开，活动小窗出来后会自己跑", "warning");
+  else if (opened === "waiting") dyproToast("已经去点保卫鱼娘入口，小窗出来后会自己跑", "info");
+  else if (opened === "ready") dyproToast("保卫鱼娘小窗开着，开始跑", "success");
+  else dyproToast("已经打开保卫鱼娘小窗，开始跑", "success");
+}
+
+async function dyproStartYuniang(page) {
+  dyproEnsureGame("feiyuniang");
+  const handle = dyproYuniangHandle();
+  if (!handle) {
+    dyproSyncYuniang(page);
+    return;
+  }
+  let opened = "missing";
+  let running = false;
+  try {
+    opened = await dyproOpenPopup("feiyuniang");
+    running = handle.setRun(true);
+  } finally {
+    dyproSyncYuniang(page);
+  }
+  if (!running) {
+    dyproToast("保卫鱼娘没能启动，可能正在恢复或报错，请看下方面板提示", "error");
+    return;
+  }
+  dyproYuniangOpened(opened);
+}
+
+function dyproStopYuniang(page) {
+  dyproEnsureGame("feiyuniang");
+  const handle = dyproYuniangHandle();
+  if (handle) handle.setRun(false);
+  dyproSyncYuniang(page);
+  dyproToast("保卫鱼娘已停下", "info");
+}
+
 function dyproShowGame(page, id) {
   page.querySelectorAll("[data-game-tab]").forEach((button) => {
     button.setAttribute("aria-pressed", button.getAttribute("data-game-tab") === id ? "true" : "false");
@@ -553,18 +628,20 @@ function dyproShowGame(page, id) {
     dyproWatchMelon(page);
     dyproSyncMelon(page);
   }
+  if (id === "feiyuniang") dyproSyncYuniang(page);
 }
 
 dyproSection({
   id: "games",
   label: "游戏",
   title: "游戏",
-  lead: "钓鱼、宝宝骑士与合成大西瓜统一启停，运行状态会同步到 PRO 指示灯。",
+  lead: "钓鱼、宝宝骑士、合成大西瓜与保卫鱼娘统一启停，运行状态会同步到 PRO 指示灯。",
   html: [
     '<div class="dypro-seg" data-game-nav>',
     '<button type="button" data-game-tab="fish" aria-pressed="true">钓鱼</button>',
     '<button type="button" data-game-tab="baby-knight" aria-pressed="false">骑士</button>',
     '<button type="button" data-game-tab="big-watermelon" aria-pressed="false">西瓜</button>',
+    '<button type="button" data-game-tab="feiyuniang" aria-pressed="false">渔娘</button>',
     "</div>",
     '<div class="dypro-game is-on" data-game="fish">',
     '<div class="dypro-inline"><button type="button" class="dypro-toggle-btn" data-fish-toggle aria-pressed="false">启动钓鱼</button></div>',
@@ -581,6 +658,11 @@ dyproSection({
     '<div class="dypro-inline"><button type="button" class="dypro-toggle-btn" data-melon-toggle aria-pressed="false">启动合成大西瓜</button></div>',
     '<p class="dypro-note">启动会自动点开房间里的西瓜小窗并开始挂机。</p>',
     '<div class="dypro-embed" data-game-slot="big-watermelon"></div>',
+    "</div>",
+    '<div class="dypro-game" data-game="feiyuniang">',
+    '<div class="dypro-inline"><button type="button" class="dypro-toggle-btn" data-yuniang-toggle aria-pressed="false">启动保卫鱼娘</button></div>',
+    '<p class="dypro-note">启动会自动点开房间里的保卫鱼娘小窗并开始自动挑战；完整设置在下方嵌入面板里。</p>',
+    '<div class="dypro-embed" data-game-slot="feiyuniang"></div>',
     "</div>"
   ].join(""),
   sync(page) {
@@ -639,6 +721,10 @@ dyproSection({
     page.querySelector("[data-melon-toggle]").addEventListener("click", () => {
       if (dyproMelonOn()) dyproStopMelon(page);
       else dyproStartMelon(page);
+    });
+    page.querySelector("[data-yuniang-toggle]").addEventListener("click", () => {
+      if (dyproYuniangOn()) dyproStopYuniang(page);
+      else dyproStartYuniang(page);
     });
   }
 });

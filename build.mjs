@@ -26,7 +26,8 @@ const mpegts = fs.readFileSync(path.join(root, "vendor/mpegts.min.js"), "utf8").
 const gameRoot = path.join(root, "vendor/games");
 const gameFiles = {
   "baby-knight": path.join(gameRoot, "baby-knight.user.js"),
-  "big-watermelon": path.join(gameRoot, "big-watermelon.user.js")
+  "big-watermelon": path.join(gameRoot, "big-watermelon.user.js"),
+  "feiyuniang": path.join(gameRoot, "feiyuniang.user.js")
 };
 const games = {};
 Object.keys(gameFiles).forEach((id) => {
