@@ -18,6 +18,7 @@
 
   const SCRIPT_VERSION = '1.9.4';
   const ROOM_LINK = 'https://www.douyu.com/9046690';
+  const ACTHERO_CSRF_PATH = '/curl/csrfNlApi/getCsrfCookie';
   const DYPLUS_HOST = (typeof __DYPLUS_HOST__ !== 'undefined' && __DYPLUS_HOST__ && __DYPLUS_HOST__.version === 1)
     ? __DYPLUS_HOST__
     : null;
@@ -2366,23 +2367,75 @@
     }, false);
   }
 
-  /* ================= 自动重开（v2.2 原函数 + maxRounds 循环次数限制） ================= */
-  function tryStartGame(w) {
+  /* ================= 开局前领取任务奖励 ================= */
+  function readyTaskIds(data) {
+    const ids = new Set();
+    const addIfReady = (task, taskId) => {
+      if (Number(task?.taskStatus) === 2 && /^[1-9]\d*$/.test(String(taskId))) {
+        ids.add(String(taskId));
+      }
+    };
+    for (const task of Array.isArray(data?.dayTasks) ? data.dayTasks : []) {
+      addIfReady(task, task?.taskId);
+    }
+    for (const [id, task] of Object.entries(data?.accLoginTasks || {})) {
+      addIfReady(task, id);
+    }
+    return ids;
+  }
+
+  async function claimReadyTaskRewards(rid, stillReady) {
+    const uid = cookieVal('acf_uid');
+    if (!/^[1-9]\d*$/.test(rid || '') || !/^[1-9]\d*$/.test(uid)) return;
+    const path = '/japi/revenuenc/web/acthero/userTask';
+    const account = { rid, uid };
+    const canClaim = () => stillReady() && cookieVal('acf_uid') === uid;
+    const attempted = new Set();
+
+    while (canClaim()) {
+      const listed = await actHeroFetch(path + '/panelInfo', { data: account });
+      if (listed.error) {
+        LOG('[任务奖励] 读取失败，下一次开局前再检查：', listed.message || listed.error);
+        return;
+      }
+      const tasks = [...readyTaskIds(listed.data)].filter(id => !attempted.has(id));
+      if (!tasks.length || !canClaim()) return;
+      if (!cookieVal('acf_ccn')) {
+        await actHeroFetch(ACTHERO_CSRF_PATH);
+        if (!cookieVal('acf_ccn')) return;
+      }
+      let claimed = 0;
+      for (const taskId of tasks) {
+        if (!canClaim()) return;
+        attempted.add(taskId);
+        const result = await actHeroFetch(path + '/receiveAward', {
+          method: 'POST', data: { ...account, taskId },
+        });
+        if (result.error) LOG('[任务奖励] 领取失败：', taskId, result.message || result.error);
+        else claimed++;
+      }
+      if (!claimed) return;
+      LOG('[任务奖励] 已领取 ' + claimed + ' 项');
+      // 领取后重新读取一次状态，继续处理新出现的可领档。
+    }
+  }
+
+  /* ================= 自动重开（含循环次数限制） ================= */
+  function readyStartButton(w) {
     return safe(() => {
-      if (!automationRunning()) return false;
+      if (!automationRunning()) return null;
       const doc = w.document;
-      if (!doc) return false;
-      // 体力耗尽或获取体力/兑换弹窗打开时严禁点击开始，防止空转刷 1050002 或误触弹窗
-      if (state.staminaExhausted) return false;
-      if (isStaminaModalOpen(doc) || isCoinExchangeModalOpen(doc)) return false;
+      if (!doc) return null;
+      // 体力耗尽或获取体力/兑换弹窗打开时暂停开局。
+      if (state.staminaExhausted) return null;
+      if (isStaminaModalOpen(doc) || isCoinExchangeModalOpen(doc)) return null;
       const liveStamina = readHomeStamina(doc);
       if (liveStamina && liveStamina.remaining <= 0) {
         state.staminaRemaining = 0;
         state.staminaMax = liveStamina.max;
         enterStaminaWait(Date.now(), 'dom', 0);
-        return false;
+        return null;
       }
-      // 循环次数限制：达到上限后不再自动重开
       const cfg = state.cfg || defaultCfg();
       if (cfg.maxRounds > 0 && state.rounds >= cfg.maxRounds) {
         if (!state.stoppedByLimit) {
@@ -2390,45 +2443,43 @@
           state.phase = 'stopped';
           LOG('已达循环次数上限 ' + cfg.maxRounds + ' 轮，停止自动重开（可到 UI 调整）');
         }
-        return false;
+        return null;
       }
-      if (state._startLockUntil && Date.now() < state._startLockUntil) return false;
+      if (state._startLockUntil && Date.now() < state._startLockUntil) return null;
       if (stealthOn()) {
-        if (state.restingUntil && Date.now() < state.restingUntil) return false;
+        if (isRestingNow()) return null;
         if (!state._startReadyAt) {
           const w0 = CONFIG.STEALTH_START_WAIT;
           state._startReadyAt = Date.now() + randBetween(w0[0], w0[1]);
         }
-        if (Date.now() < state._startReadyAt) return false;
+        if (Date.now() < state._startReadyAt) return null;
       }
-      const markClicked = () => {
-        state._startReadyAt = 0;
-        state._startLockUntil = Date.now() + (CONFIG.START_LOCK_MS || 9000);
-      };
-      // 优先：data-type="game" 的开始按钮（现版显示“消耗 1 点体力”，旧版显示“免费”/银币消耗）
-      const gameBtn = doc.querySelector('button[data-type="game"]');
-      if (gameBtn) {
-        const gt = (gameBtn.textContent || '').trim();
-        if (!(gameBtn.offsetParent === null && !gameBtn.getClientRects().length)) { // 不可见跳过
-          humanClick(gameBtn);
-          markClicked();
-          LOG('点击开始按钮[data-type=game]:', JSON.stringify(gt.slice(0, 20)));
-          return true;
-        }
-      }
-      const btns = Array.from(doc.querySelectorAll('button'));
-      for (const b of btns) {
-        const t = (b.textContent || '').trim();
-        if (!t) continue;
-        if (!CONFIG.START_BTN_PATTERNS.some(p => p.test(t))) continue;
-        if (b.offsetParent === null && !b.getClientRects().length) continue; // 不可见跳过
-        humanClick(b);
-        markClicked();
-        LOG('点击开始/重开按钮:', JSON.stringify(t.slice(0, 20)));
-        return true;
-      }
-      return false;
-    }, false);
+      if (firstVisiblePageEl(doc, '[class*="Task-module_modal-"]:not(.is-hide)')) return null;
+      const gameBtn = firstVisiblePageEl(doc, 'button[data-type="game"]');
+      if (gameBtn) return gameBtn.disabled ? null : gameBtn;
+      return Array.from(doc.querySelectorAll('button:enabled')).find(button =>
+        isVisiblePageEl(button) && CONFIG.START_BTN_PATTERNS.some(p => p.test(button.textContent.trim()))
+      ) || null;
+    }, null);
+  }
+
+  async function tryStartGame(w) {
+    if (!readyStartButton(w)) return false;
+    const doc = w.document;
+    const href = w.location.href;
+    const currentStartButton = () => safe(() => {
+      if (hostUnmounted || window._pxGen !== MY_GEN || w.document !== doc || w.location.href !== href) return null;
+      if (inBattle(w) || scheduledRestInfo(state.cfg).active) return null;
+      return readyStartButton(w);
+    }, null);
+    const rid = new URL(href).searchParams.get('rid');
+    await claimReadyTaskRewards(rid, () => !!currentStartButton());
+    const button = currentStartButton();
+    if (!button || !humanClick(button)) return false;
+    state._startReadyAt = 0;
+    state._startLockUntil = Date.now() + (CONFIG.START_LOCK_MS || 9000);
+    LOG('点击开始/重开按钮:', JSON.stringify(button.textContent.trim().slice(0, 20)));
+    return true;
   }
 
   /* ================= 主页免费箱十连（只消费 boxCnt，绝不用骑士币补差） =================
@@ -6113,7 +6164,7 @@
   const PERM_AWARD = {
     LIST: '/japi/revenuenc/web/acthero/collect/userList',
     CLAIM: '/japi/revenuenc/web/acthero/collect/userFetchAward',
-    CSRF: '/curl/csrfNlApi/getCsrfCookie',
+    CSRF: ACTHERO_CSRF_PATH,
     HERO: 313,
     SKILL: 314,
     TERMINAL: { 1001: 1, 311001: 1, 311003: 1, 1000511: 1 },
@@ -8750,7 +8801,8 @@
       const heroBusy = heroSwitched ||
         (state.heroLastAt && (Date.now() - state.heroLastAt) < CONFIG.HERO_SETTLE_MS);
 
-      const started = !boxBusy && !heroUpgradeBusy && !staminaWaiting && !heroBusy && !resting ? tryStartGame(w) : false;
+      const started = !boxBusy && !heroUpgradeBusy && !staminaWaiting && !heroBusy && !resting
+        ? await tryStartGame(w) : false;
       if (started) {
         state.phase = 'starting';
         LOG('已点击开始，等待进入战斗…');
